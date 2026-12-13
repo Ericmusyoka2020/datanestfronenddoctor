@@ -7,15 +7,14 @@ if ('serviceWorker' in navigator) {
 }
 
 const isHomePage = window.location.pathname === '/' || window.location.pathname === '/index.html';
-const installDialog = document.querySelector('#installPrompt');
 const installButton = document.querySelector('#installAppButton');
-const dismissButton = document.querySelector('#dismissInstallPrompt');
-const installMessage = document.querySelector('#installPromptMessage');
+const installMessage = document.querySelector('#installAppMessage');
 const isInstalled = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let deferredInstallPrompt = null;
-let showingInstallInstructions = false;
 
-if (isHomePage && installDialog && !isInstalled) {
+if (isHomePage && installButton && installMessage && !isInstalled) {
+  installButton.classList.remove('hidden');
+
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     deferredInstallPrompt = event;
@@ -24,14 +23,9 @@ if (isHomePage && installDialog && !isInstalled) {
   installButton.addEventListener('click', async () => {
     if (deferredInstallPrompt) {
       deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
+      const choice = await deferredInstallPrompt.userChoice;
       deferredInstallPrompt = null;
-      installDialog.close();
-      return;
-    }
-
-    if (showingInstallInstructions) {
-      installDialog.close();
+      if (choice.outcome === 'accepted') installButton.classList.add('hidden');
       return;
     }
 
@@ -40,17 +34,11 @@ if (isHomePage && installDialog && !isInstalled) {
     installMessage.textContent = isAppleMobile
       ? 'In Safari, tap Share, then choose Add to Home Screen.'
       : 'Open your browser menu and choose Install app or Add to Home screen.';
-    installButton.textContent = 'Close';
-    showingInstallInstructions = true;
+    installMessage.classList.remove('hidden');
   });
 
-  dismissButton.addEventListener('click', () => {
-    installDialog.close();
+  window.addEventListener('appinstalled', () => {
+    installButton.classList.add('hidden');
+    installMessage.classList.add('hidden');
   });
-
-  window.addEventListener('appinstalled', () => installDialog.close());
-
-  window.setTimeout(() => {
-    if (!installDialog.open) installDialog.showModal();
-  }, 700);
 }
