@@ -15,7 +15,7 @@ const isInstalled = window.matchMedia('(display-mode: standalone)').matches || n
 let deferredInstallPrompt = null;
 let showingInstallInstructions = false;
 
-if (isHomePage && installDialog && !isInstalled && !sessionStorage.getItem('datanest-install-dismissed')) {
+if (isHomePage && installDialog && !isInstalled) {
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     deferredInstallPrompt = event;
@@ -45,12 +45,7 @@ if (isHomePage && installDialog && !isInstalled && !sessionStorage.getItem('data
   });
 
   dismissButton.addEventListener('click', () => {
-    sessionStorage.setItem('datanest-install-dismissed', 'true');
     installDialog.close();
-  });
-
-  installDialog.addEventListener('cancel', () => {
-    sessionStorage.setItem('datanest-install-dismissed', 'true');
   });
 
   window.addEventListener('appinstalled', () => installDialog.close());
