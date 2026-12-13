@@ -8,37 +8,26 @@ if ('serviceWorker' in navigator) {
 
 const isHomePage = window.location.pathname === '/' || window.location.pathname === '/index.html';
 const installButton = document.querySelector('#installAppButton');
-const installMessage = document.querySelector('#installAppMessage');
 const isInstalled = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let deferredInstallPrompt = null;
 
-if (isHomePage && installButton && installMessage && !isInstalled) {
-  installButton.classList.remove('hidden');
-
+if (isHomePage && installButton && !isInstalled) {
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     deferredInstallPrompt = event;
+    installButton.classList.remove('hidden');
   });
 
   installButton.addEventListener('click', async () => {
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      const choice = await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      if (choice.outcome === 'accepted') installButton.classList.add('hidden');
-      return;
-    }
-
-    const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent)
-      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    installMessage.textContent = isAppleMobile
-      ? 'In Safari, tap Share, then choose Add to Home Screen.'
-      : 'Open your browser menu and choose Install app or Add to Home screen.';
-    installMessage.classList.remove('hidden');
+    if (!deferredInstallPrompt) return;
+    const prompt = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    installButton.classList.add('hidden');
+    prompt.prompt();
+    await prompt.userChoice;
   });
 
   window.addEventListener('appinstalled', () => {
     installButton.classList.add('hidden');
-    installMessage.classList.add('hidden');
   });
 }
