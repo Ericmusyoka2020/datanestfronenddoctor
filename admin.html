@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Datanest">
+  <meta name="medifile-api-base" content="https://doctors-records.vercel.app">
+  <title>StackcraftsStudio Datanest — Administrator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800">
+  <main class="mx-auto max-w-6xl px-4 py-6">
+    <div class="mb-5 flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wide text-teal-700">StackcraftsStudio Datanest</p>
+        <h1 class="text-2xl font-bold text-slate-900">Administrator</h1>
+      </div>
+      <button id="logoutBtn" class="hidden rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">Sign out</button>
+    </div>
+
+    <section id="loginSection" class="mx-auto max-w-sm rounded-xl border border-slate-200 bg-white p-5">
+      <h2 class="mb-4 text-lg font-bold">Administrator sign in</h2>
+      <form id="adminLogin" class="space-y-3">
+        <div class="relative"><input id="adminPin" type="password" required placeholder="Administrator PIN" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 pr-11 text-sm"><button type="button" onclick="toggleAdminPassword(this)" class="absolute right-3 top-2.5 text-xs font-semibold text-slate-500">View</button></div>
+        <button id="adminLoginBtn" class="w-full rounded-lg bg-slate-900 py-2.5 text-sm font-semibold text-white">Open console</button>
+      </form>
+      <p id="loginError" class="mt-3 hidden text-sm text-rose-600"></p>
+    </section>
+
+    <div id="editDoctorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
+      <div class="w-full max-w-xl rounded-xl bg-white p-5">
+        <div class="mb-4 flex items-center justify-between"><h2 class="text-lg font-bold">Edit user account</h2><button type="button" onclick="closeEditDoctorModal()" class="text-2xl text-slate-400">&times;</button></div>
+        <form id="editDoctorForm" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <input type="hidden" id="editDoctorId">
+          <div><label class="block text-xs font-semibold text-slate-600">Full name</label><input id="editDoctorName" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+          <div><label id="editDoctorHospitalLabel" class="block text-xs font-semibold text-slate-600">Hospital / Business name</label><input id="editDoctorHospital" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+          <div><label class="block text-xs font-semibold text-slate-600">Location</label><input id="editDoctorLocation" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+          <div><label class="block text-xs font-semibold text-slate-600">Mobile number</label><input id="editDoctorPhone" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+          <div><label class="block text-xs font-semibold text-slate-600">Email</label><input id="editDoctorEmail" type="email" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+          <div><label class="block text-xs font-semibold text-slate-600">Amount per day</label><input id="editDoctorDailyRate" type="number" min="1" step="0.01" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+          <div><label class="block text-xs font-semibold text-slate-600">Account type</label><select id="editDoctorAccountType" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="medical">Medical</option><option value="other">Goods & Services</option></select></div>
+          <div><label class="block text-xs font-semibold text-slate-600">Access expires</label><input id="editDoctorExpires" type="datetime-local" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+          <label class="flex items-center gap-2 text-sm"><input id="editDoctorPhoneVerified" type="checkbox"> Mobile number verified</label>
+          <label class="flex items-center gap-2 text-sm"><input id="editDoctorLoginOtp" type="checkbox"> Require login OTP</label>
+          <label class="flex items-center gap-2 text-sm"><input id="editDoctorSms" type="checkbox"> SMS notifications</label>
+          <label class="flex items-center gap-2 text-sm"><input id="editDoctorSuspended" type="checkbox"> Account suspended</label>
+          <button id="saveEditDoctorBtn" type="submit" class="sm:col-span-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white">Save changes</button>
+        </form>
+      </div>
+    </div>
+
+    <section id="consoleSection" class="hidden space-y-5">
+      <div class="flex justify-end"><button onclick="giftAllUsers(event)" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">Gift free days to all users</button></div>
+      <div class="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2">
+        <label class="flex items-center gap-2 text-sm font-semibold"><input id="globalPhoneVerification" type="checkbox" onchange="togglePhoneVerification(this.checked)"> Require OTP verification when users create accounts</label>
+        <div class="flex items-center gap-2"><label for="globalFreeTrial" class="text-sm font-semibold">Free trial days</label><input id="globalFreeTrial" type="number" min="1" class="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm"><button type="button" onclick="saveFreeTrial()" class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white">Save</button></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4" id="stats"></div>
+      <div class="rounded-xl border border-slate-200 bg-white p-4">
+        <h2 class="mb-3 text-sm font-bold uppercase text-slate-600">All-account visit performance</h2>
+        <div id="adminGraph" class="flex min-h-32 items-end gap-2"></div>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-4">
+        <h2 class="mb-3 text-sm font-bold uppercase text-slate-600">Send notification</h2>
+        <div class="grid gap-2 sm:grid-cols-[1fr_2fr_auto]">
+          <input id="noticeTitle" placeholder="Title" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+          <input id="noticeMessage" placeholder="Message" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+          <select id="noticeTarget" class="rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="">All users</option></select>
+          <button id="sendNotice" class="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white">Send</button>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-4">
+        <h2 class="mb-3 text-sm font-bold uppercase text-slate-600">User improvements</h2>
+        <div id="improvementList" class="space-y-2"></div>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-4">
+        <h2 class="mb-3 text-sm font-bold uppercase text-slate-600">Doctor accounts</h2>
+        <div id="doctorList" class="space-y-2"></div>
+      </div>
+
+      <div id="reviewSection" class="rounded-xl border border-slate-200 bg-white p-4">
+        <h2 class="mb-3 text-sm font-bold uppercase text-slate-600">Suspension review requests</h2>
+        <div id="reviewList" class="space-y-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DEPLOYED_BACKEND_URL = 'https://doctors-records.vercel.app';
+    const RENDER_BACKEND_URL = 'https://doctors-records.onrender.com';
+    const LOCAL_BACKEND_URL = 'http://127.0.0.1:3000';
+    const configuredBackend = new URLSearchParams(window.location.search).get('api')
+      || window.MEDIFILE_API_BASE
+      || document.querySelector('meta[name="medifile-api-base"]')?.content
+      || DEPLOYED_BACKEND_URL;
+    const isLocalFrontend = window.location.protocol === 'file:'
+      || ['localhost', '127.0.0.1', '0.0.0.0'].includes(window.location.hostname);
+    const API_BASE = isLocalFrontend ? LOCAL_BACKEND_URL : configuredBackend;
+    const API_BASES = isLocalFrontend ? [API_BASE] : [API_BASE, RENDER_BACKEND_URL];
+    let adminPin = '';
+    sessionStorage.removeItem('admin_pin');
+
+    async function apiFetch(path, options = {}) {
+      let response;
+      let lastError;
+      for (const base of API_BASES) {
+        try {
+          response = await fetch(base + path, {
+        ...options,
+            headers: { 'Content-Type': 'application/json', 'x-clinic-pin': adminPin, ...(options.headers || {}) }
+          });
+          break;
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      if (!response) throw lastError || new Error('Could not reach StackcraftsStudio API.');
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    function setButtonProcessing(button, processing, text) {
+      if (!button) return;
+      if (processing) {
+        button.dataset.originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = text;
+      } else {
+        button.disabled = false;
+        button.textContent = button.dataset.originalText || 'Submit';
+      }
+    }
+
+    function toggleAdminPassword(button) {
+      const input = document.getElementById('adminPin');
+      input.type = input.type === 'password' ? 'text' : 'password';
+      button.textContent = input.type === 'password' ? 'View' : 'Hide';
+    }
+
+    document.getElementById('adminLogin').addEventListener('submit', async event => {
+      event.preventDefault();
+      adminPin = document.getElementById('adminPin').value;
+      const error = document.getElementById('loginError');
+      const button = document.getElementById('adminLoginBtn');
+      setButtonProcessing(button, true, 'Processing...');
+      try {
+        await apiFetch('/api/admin/login', { method: 'POST', body: JSON.stringify({ pin: adminPin }) });
+        sessionStorage.setItem('admin_pin', adminPin);
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('consoleSection').classList.remove('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
+        await loadOverview();
+      } catch (err) {
+        error.textContent = err.message;
+        error.classList.remove('hidden');
+      } finally {
+        setButtonProcessing(button, false);
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      sessionStorage.removeItem('admin_pin');
+      location.reload();
+    });
+
+    function formatRemaining(expiresAt) {
+      const remaining = expiresAt ? Math.max(0, new Date(expiresAt).getTime() - Date.now()) : 0;
+      const days = Math.floor(remaining / 86400000);
+      const hours = Math.floor((remaining % 86400000) / 3600000);
+      const minutes = Math.floor((remaining % 3600000) / 60000);
+      return `${days}d ${hours}h ${minutes}m`;
+    }
+
+    async function loadOverview() {
+      const data = await apiFetch('/api/admin/overview');
+      document.getElementById('globalPhoneVerification').checked = data.phone_verification_required;
+      document.getElementById('globalFreeTrial').value = data.free_trial_days || 30;
+      document.getElementById('noticeTarget').innerHTML = '<option value="">All users</option>' + data.doctors.map(doctor => `<option value="${doctor.id}">${escapeHtml(doctor.full_name)}</option>`).join('');
+      const graphMax = Math.max(1, ...data.visits_daily.map(item => Number(item.count || 0)));
+      const graphWidth = 560;
+      const graphHeight = 180;
+      const graphPoints = data.visits_daily.map((item, index) => {
+        const x = data.visits_daily.length <= 1 ? graphWidth / 2 : (index / (data.visits_daily.length - 1)) * graphWidth;
+        const y = graphHeight - (Number(item.count || 0) / graphMax) * 150;
+        return `${x},${y}`;
+      }).join(' ');
+      document.getElementById('adminGraph').innerHTML = data.visits_daily.length ? `<svg viewBox="0 0 ${graphWidth} ${graphHeight}" class="h-44 w-full" role="img" aria-label="All-account visit performance line graph"><polyline fill="none" stroke="#0f766e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${graphPoints}" />${data.visits_daily.map((item, index) => { const x = data.visits_daily.length <= 1 ? graphWidth / 2 : (index / (data.visits_daily.length - 1)) * graphWidth; const y = graphHeight - (Number(item.count || 0) / graphMax) * 150; return `<circle cx="${x}" cy="${y}" r="5" fill="#0f766e"><title>${escapeHtml(item.day)}: ${item.count}</title></circle>`; }).join('')}</svg>` : '<p class="text-sm text-slate-500">No visit activity yet.</p>';
+      document.getElementById('stats').innerHTML = `
+        <div class="rounded-xl border border-slate-200 bg-white p-3"><p class="text-xs text-slate-500">Doctors</p><p class="text-xl font-bold">${data.doctors.length}</p></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-3"><p class="text-xs text-slate-500">Suspended</p><p class="text-xl font-bold">${data.suspended}</p></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-3"><p class="text-xs text-slate-500">Payments</p><p class="text-xl font-bold">${data.payments.count}</p></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-3"><p class="text-xs text-slate-500">Income</p><p class="text-xl font-bold">KSh ${Number(data.payments.total).toFixed(2)}</p></div>`;
+
+      document.getElementById('doctorList').innerHTML = data.doctors.map(doctor => `
+        <article class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-3 text-sm">
+          <div class="min-w-52 flex-1"><strong>${escapeHtml(doctor.full_name)}</strong><p class="text-xs text-slate-500">${escapeHtml(doctor.phone)} • ${escapeHtml(doctor.hospital_name || '')} • ${escapeHtml(doctor.location || '')}</p><p class="text-xs text-slate-500">${doctor.patient_count || 0} patient files • ${doctor.account_type === 'other' ? 'Goods & Services account' : 'Medical account'} • Storage: ${doctor.storage_label || '0 KB'} • KSh ${Number(doctor.daily_rate).toFixed(2)} / day • SMS ${doctor.sms_notifications ? 'on' : 'off'} • ${doctor.suspended ? 'Suspended' : 'Active'}</p><p class="text-xs font-semibold text-slate-700">Time remaining: ${formatRemaining(doctor.access_expires_at)}</p><label class="mt-2 flex items-center gap-2 text-xs"><select onchange="changeDoctorAccountType(${doctor.id}, this.value)" class="rounded-lg border border-slate-300 px-2 py-1"><option value="medical" ${doctor.account_type === 'medical' ? 'selected' : ''}>Medical</option><option value="other" ${doctor.account_type === 'other' ? 'selected' : ''}>Goods & Services</option></select><input type="checkbox" ${doctor.login_otp_required ? 'checked' : ''} onchange="toggleDoctorLoginOtp(${doctor.id}, this.checked)"> Require login OTP</label></div>
+          <div class="flex flex-wrap gap-2"><button onclick="editDoctor(event, ${doctor.id})" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold">Edit</button><button onclick="giftDoctor(event, ${doctor.id})" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold">Gift days</button><button onclick="setSuspended(event, ${doctor.id}, ${doctor.suspended ? 0 : 1})" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold">${doctor.suspended ? 'Restore' : 'Suspend'}</button></div>
+        </article>`).join('') || '<p class="text-sm text-slate-500">No doctors yet.</p>';
+
+      document.getElementById('improvementList').innerHTML = data.improvements?.length ? data.improvements.map(comment => `<article class="rounded-lg border border-slate-200 p-3 text-sm"><strong>${escapeHtml(comment.full_name)}</strong><p class="mt-1 text-slate-600">${escapeHtml(comment.comment)}</p><p class="mt-1 text-xs text-slate-500">${escapeHtml(comment.created_at)}</p></article>`).join('') : '<p class="text-sm text-slate-500">No improvement comments.</p>';
+
+      document.getElementById('reviewList').innerHTML = data.requests.map(request => `
+        <article class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm"><div><strong>${escapeHtml(request.full_name)}</strong><p class="text-xs text-slate-600">${escapeHtml(request.reason)}</p></div><div><button onclick="review(${request.id}, 'restore')" class="mr-2 underline">Restore</button><button onclick="review(${request.id}, 'reject')" class="underline">Reject</button></div></article>`).join('') || '<p class="text-sm text-slate-500">No pending requests.</p>';
+    }
+
+    async function editDoctor(event, id) {
+      const doctor = (await apiFetch('/api/admin/overview')).doctors.find(item => item.id === id);
+      if (!doctor) return;
+      document.getElementById('editDoctorId').value = doctor.id;
+      document.getElementById('editDoctorName').value = doctor.full_name || '';
+      document.getElementById('editDoctorHospitalLabel').textContent = doctor.account_type === 'other' ? 'Business name' : 'Hospital name';
+      document.getElementById('editDoctorHospital').value = doctor.hospital_name || '';
+      document.getElementById('editDoctorLocation').value = doctor.location || '';
+      document.getElementById('editDoctorPhone').value = doctor.phone || '';
+      document.getElementById('editDoctorEmail').value = doctor.email || '';
+      document.getElementById('editDoctorDailyRate').value = doctor.daily_rate || (doctor.account_type === 'other' ? 30 : 50);
+      document.getElementById('editDoctorAccountType').value = doctor.account_type === 'other' ? 'other' : 'medical';
+      document.getElementById('editDoctorExpires').value = doctor.access_expires_at ? doctor.access_expires_at.replace(' ', 'T').slice(0, 16) : '';
+      document.getElementById('editDoctorPhoneVerified').checked = !!doctor.phone_verified;
+      document.getElementById('editDoctorLoginOtp').checked = !!doctor.login_otp_required;
+      document.getElementById('editDoctorSms').checked = !!doctor.sms_notifications;
+      document.getElementById('editDoctorSuspended').checked = !!doctor.suspended;
+      document.getElementById('editDoctorModal').classList.remove('hidden');
+    }
+
+    function closeEditDoctorModal() {
+      document.getElementById('editDoctorModal').classList.add('hidden');
+    }
+
+    document.getElementById('editDoctorForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = document.getElementById('saveEditDoctorBtn');
+      setButtonProcessing(button, true, 'Processing...');
+      const id = document.getElementById('editDoctorId').value;
+      try {
+        await apiFetch(`/api/admin/doctors/${id}`, { method: 'PUT', body: JSON.stringify({
+          full_name: document.getElementById('editDoctorName').value,
+          hospital_name: document.getElementById('editDoctorHospital').value,
+          location: document.getElementById('editDoctorLocation').value,
+          phone: document.getElementById('editDoctorPhone').value,
+          email: document.getElementById('editDoctorEmail').value,
+          daily_rate: Number(document.getElementById('editDoctorDailyRate').value),
+          account_type: document.getElementById('editDoctorAccountType').value,
+          access_expires_at: document.getElementById('editDoctorExpires').value ? document.getElementById('editDoctorExpires').value.replace('T', ' ') + ':00' : '',
+          phone_verified: document.getElementById('editDoctorPhoneVerified').checked,
+          login_otp_required: document.getElementById('editDoctorLoginOtp').checked,
+          sms_notifications: document.getElementById('editDoctorSms').checked,
+          suspended: document.getElementById('editDoctorSuspended').checked
+        }) });
+        closeEditDoctorModal();
+        await loadOverview();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        setButtonProcessing(button, false);
+      }
+    });
+
+    async function changeDoctorAccountType(id, accountType) {
+      await apiFetch(`/api/admin/doctors/${id}`, { method: 'PUT', body: JSON.stringify({ account_type: accountType }) });
+      await loadOverview();
+    }
+
+    async function saveFreeTrial() {
+      const days = Math.max(1, Number(document.getElementById('globalFreeTrial').value || 30));
+      await apiFetch('/api/admin/free-trial', { method: 'PUT', body: JSON.stringify({ days }) });
+      await loadOverview();
+    }
+
+    async function togglePhoneVerification(enabled) {
+      await apiFetch('/api/admin/phone-verification', { method: 'PUT', body: JSON.stringify({ enabled }) });
+      await loadOverview();
+    }
+
+    async function toggleDoctorLoginOtp(id, enabled) {
+      await apiFetch(`/api/admin/doctors/${id}`, { method: 'PUT', body: JSON.stringify({ login_otp_required: enabled }) });
+      await loadOverview();
+    }
+
+    async function giftAllUsers(event) {
+      const button = event.currentTarget;
+      const days = prompt('How many free days for all users?', '1');
+      if (days === null) return;
+      setButtonProcessing(button, true, 'Processing...');
+      await apiFetch('/api/admin/gift-days', { method: 'POST', body: JSON.stringify({ days: Number(days) }) });
+      await loadOverview();
+      setButtonProcessing(button, false);
+    }
+
+    async function giftDoctor(event, id) {
+      const button = event.currentTarget;
+      const days = prompt('How many free days?', '1');
+      if (days === null) return;
+      setButtonProcessing(button, true, 'Processing...');
+      await apiFetch('/api/admin/gift-days', { method: 'POST', body: JSON.stringify({ doctor_id: id, days: Number(days) }) });
+      await loadOverview();
+      setButtonProcessing(button, false);
+    }
+
+    async function setSuspended(event, id, suspended) {
+      const button = event.currentTarget;
+      setButtonProcessing(button, true, 'Processing...');
+      await apiFetch(`/api/admin/doctors/${id}`, { method: 'PUT', body: JSON.stringify({ suspended: Boolean(suspended) }) });
+      await loadOverview();
+      setButtonProcessing(button, false);
+    }
+
+    async function review(id, action) {
+      await apiFetch(`/api/admin/requests/${id}`, { method: 'PUT', body: JSON.stringify({ action }) });
+      await loadOverview();
+    }
+
+    document.getElementById('sendNotice').addEventListener('click', async () => {
+      const button = document.getElementById('sendNotice');
+      setButtonProcessing(button, true, 'Processing...');
+      try {
+        await apiFetch('/api/admin/notifications', { method: 'POST', body: JSON.stringify({ title: document.getElementById('noticeTitle').value, message: document.getElementById('noticeMessage').value, doctor_id: document.getElementById('noticeTarget').value ? Number(document.getElementById('noticeTarget').value) : null }) });
+      document.getElementById('noticeTitle').value = '';
+      document.getElementById('noticeMessage').value = '';
+      } finally {
+        setButtonProcessing(button, false);
+      }
+    });
+
+    function escapeHtml(value) {
+      return String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    if (adminPin) {
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('consoleSection').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      loadOverview().catch(() => {
+        sessionStorage.removeItem('admin_pin');
+        location.reload();
+      });
+    }
+  </script>
+  <script src="/pwa.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Datanest" />
+  <meta name="medifile-api-base" content="https://doctors-records.vercel.app" />
+  <title>StackcraftsStudio Datanest</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: absolute; left: 0; top: 0; width: 100%; background: white; padding: 16px; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
+
+  <!-- Account Access -->
+  <div id="authScreen" class="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/95 p-4 overflow-y-auto">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl my-4">
+      <div class="mb-5 flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-600 text-white font-bold text-xl">M+</div>
+        <div>
+          <h1 class="text-xl font-bold text-slate-900">StackcraftsStudio Datanest</h1>
+          <p class="text-xs text-slate-500">User account and secure records</p>
+        </div>
+      </div>
+
+      <div class="mb-4 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+        <button type="button" onclick="showAuthTab('login')" id="authTabLogin" class="rounded-lg bg-white px-2 py-2 shadow-sm">Sign in</button>
+        <button type="button" onclick="showAuthTab('register')" id="authTabRegister" class="rounded-lg px-2 py-2">Create account</button>
+      </div>
+
+      <form id="loginForm" class="space-y-3">
+        <input id="loginPhone" type="tel" required placeholder="Mobile number"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:outline-none" />
+        <div class="relative">
+          <input id="loginPassword" type="password" required placeholder="Password"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-11 text-sm focus:border-teal-600 focus:outline-none" />
+          <button type="button" onclick="togglePassword('loginPassword', this)" class="absolute right-3 top-2.5 text-xs font-semibold text-slate-500">View</button>
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-teal-600 py-3 text-sm font-semibold text-white hover:bg-teal-700">Open records</button>
+        <button type="button" onclick="showAuthTab('reset')" class="w-full text-xs font-semibold text-teal-700">Forgot password?</button>
+      </form>
+
+      <form id="registerForm" class="hidden space-y-3">
+        <input id="regName" required placeholder="Full name" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        <input id="regPhone" type="tel" required placeholder="Mobile number" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        <input id="regEmail" type="email" placeholder="Email address" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        <input id="regHospital" required placeholder="Business name" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        <input id="regLocation" required placeholder="Location" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-600">Account purpose *</label>
+          <select id="regAccountType" required onchange="updateRegistrationPurposeField()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+            <option value="">Choose purpose</option>
+            <option value="medical">Medical patient records and medical sales</option>
+            <option value="other">Goods and services sales</option>
+          </select>
+        </div>
+        <div class="relative">
+          <input id="regPassword" type="password" minlength="8" required placeholder="Strong password (minimum 8 characters)"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-11 text-sm" />
+          <button type="button" onclick="togglePassword('regPassword', this)" class="absolute right-3 top-2.5 text-xs font-semibold text-slate-500">View</button>
+        </div>
+        <div class="relative"><input id="regPasswordConfirm" type="password" minlength="8" required placeholder="Confirm password" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-11 text-sm" /><button type="button" onclick="togglePassword('regPasswordConfirm', this)" class="absolute right-3 top-2.5 text-xs font-semibold text-slate-500">View</button></div>
+        <button type="submit" class="w-full rounded-xl bg-teal-600 py-3 text-sm font-semibold text-white">Create and verify account</button>
+      </form>
+
+      <form id="verifyForm" class="hidden space-y-3">
+        <p class="rounded-xl bg-teal-50 p-3 text-xs text-teal-800">A one-time verification code was sent to your mobile number.</p>
+        <input id="verifyCode" type="text" inputmode="numeric" maxlength="6" required placeholder="Enter 6-digit OTP" class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-center text-lg font-bold tracking-widest" />
+        <button type="submit" class="w-full rounded-xl bg-teal-600 py-3 text-sm font-semibold text-white">Verify mobile number</button>
+        <button id="resendOtpBtn" type="button" class="w-full rounded-xl border border-slate-300 py-2.5 text-sm font-semibold text-slate-700">Resend OTP</button>
+      </form>
+
+      <form id="resetForm" class="hidden space-y-3">
+        <input id="resetPhone" type="tel" required placeholder="Registered mobile number" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        <button id="resetRequestBtn" type="button" onclick="requestResetOtp()" class="w-full rounded-xl border border-slate-300 py-2.5 text-sm font-semibold">Send password reset OTP</button>
+        <input id="resetCode" type="text" inputmode="numeric" maxlength="6" placeholder="OTP code" class="hidden w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        <button id="resetCheckBtn" type="button" onclick="checkResetOtp()" class="hidden w-full rounded-xl border border-slate-300 py-2.5 text-sm font-semibold">Verify OTP</button>
+        <div id="resetFields" class="hidden space-y-3">
+          <div class="relative"><input id="resetPassword" type="password" minlength="8" placeholder="New password (minimum 8 characters)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-11 text-sm" /><button type="button" onclick="togglePassword('resetPassword', this)" class="absolute right-3 top-2.5 text-xs font-semibold text-slate-500">View</button></div>
+          <div class="relative"><input id="resetPasswordConfirm" type="password" minlength="8" placeholder="Confirm new password" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-11 text-sm" /><button type="button" onclick="togglePassword('resetPasswordConfirm', this)" class="absolute right-3 top-2.5 text-xs font-semibold text-slate-500">View</button></div>
+        </div>
+        <button id="resetSubmitBtn" type="submit" class="hidden w-full rounded-xl bg-teal-600 py-3 text-sm font-semibold text-white">Reset password</button>
+        <button type="button" onclick="showAuthTab('login')" class="w-full text-xs font-semibold text-slate-500">Back to sign in</button>
+      </form>
+
+      <p id="authStatus" class="mt-3 hidden rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-700"></p>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 sm:px-6 py-3">
+      <button onclick="showDashboard()" class="flex items-center gap-2 text-left">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-600 font-bold text-white">M+</span>
+        <div>
+          <span class="block text-sm sm:text-base font-bold leading-tight text-slate-900">StackcraftsStudio Datanest</span>
+          <span class="hidden sm:block text-[11px] text-slate-500">Digital Patient Record Book</span>
+        </div>
+      </button>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="newPatientTopBtn" onclick="openPatientForAccount()"
+          class="rounded-xl bg-teal-600 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-teal-700">
+          + New Patient
+        </button>
+        <button id="medicalSalesTopBtn" onclick="openMedicalSalesForAccount()"
+          class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100">
+          Medical Sales
+        </button>
+        <a id="contactTopBtn" href="tel:0710911645"
+          class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100">
+          Contact Us: 0710911645
+        </a>
+        <button id="appointmentsTopBtn" onclick="openAppointmentsForAccount()"
+          class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100">
+          Appointments
+        </button>
+        <button onclick="openServiceChooser()"
+          class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100">
+          Account
+        </button>
+        <button onclick="lockApp()"
+          class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100">
+          Sign out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Goods & Services Full-Screen Workspace -->
+  <main id="otherSalesWorkspace" class="hidden mx-auto w-full max-w-5xl flex-1 px-3 py-5 sm:px-6">
+    <div class="mb-4 flex items-center justify-between gap-3">
+      <div><p class="text-xs font-bold uppercase text-teal-700">StackcraftsStudio Datanest</p><h1 class="text-xl font-bold text-slate-900">Goods & Services Sales</h1></div>
+      <div class="flex gap-2"><button onclick="openAccountPanel()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">Account</button><button onclick="lockApp()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">Sign out</button></div>
+    </div>
+    <div id="otherSalesTotals" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+    <div class="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px_auto]">
+        <input id="otherSaleItem" required placeholder="Good or service sold" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+        <input id="otherSalePrice" type="number" min="0.01" step="0.01" required placeholder="Selling price" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+        <button id="saveOtherSaleBtn" type="button" onclick="saveOtherSale()" class="rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white">Add sale</button>
+      </div>
+    </div>
+    <div class="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 class="text-xs font-bold uppercase text-slate-600">Sales analysis</h2><div class="flex flex-wrap gap-2"><select id="otherSalesPeriod" onchange="loadOtherSales()" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs"><option value="all">All time</option><option value="today">Today</option><option value="week">Week</option><option value="month">Month</option><option value="6months">6 months</option><option value="year">Year</option></select><input id="otherSalesDate" type="date" onchange="loadOtherSales()" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs"><button type="button" onclick="exportOtherSalesPdf()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold">Export PDF</button></div></div>
+      <div id="otherSalesList" class="space-y-2"></div>
+    </div>
+  </main>
+
+  <!-- Main Content -->
+  <main class="mx-auto w-full max-w-6xl flex-1 px-3 sm:px-6 py-5">
+
+    <!-- DASHBOARD VIEW -->
+    <section id="dashboardView" class="space-y-5">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+          <p class="text-xs font-medium text-slate-500">Total Patients</p>
+          <p id="statTotalPatients" class="mt-1 text-2xl font-bold text-slate-900">—</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+          <p class="text-xs font-medium text-slate-500">Visits Today</p>
+          <p id="statVisitsToday" class="mt-1 text-2xl font-bold text-teal-600">—</p>
+        </div>
+        <div class="col-span-2 sm:col-span-1 rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Storage Mode</p>
+            <p class="mt-1 text-sm font-semibold text-emerald-600">Secure Patient Records</p>
+          </div>
+          <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
+          Search Patient File (Name, Phone, File #, Symptoms, Tests, Medication, Comments)
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="searchInput" type="search" placeholder="Search name, phone, file number, or notes..."
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-teal-600 focus:outline-none" />
+          <button onclick="searchPatients()"
+            class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 shrink-0">
+            Search
+          </button>
+        </div>
+      </div>
+
+      <!-- Patients Grid -->
+      <div>
+        <div class="mb-3 flex items-center justify-between">
+          <h2 id="listHeading" class="text-xs font-bold uppercase tracking-wide text-slate-600">Recent Patient Files</h2>
+          <button onclick="loadDashboard()" class="text-xs font-semibold text-teal-600 hover:underline">Refresh</button>
+        </div>
+        <div id="patientsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- PATIENT FILE & ALL VISITS SUMMARY VIEW -->
+    <section id="patientFileView" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button onclick="showDashboard()" class="text-sm font-semibold text-slate-600 hover:text-slate-900">
+          ← All Patients
+        </button>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="toggleSummaryMode()" id="summaryModeBtn"
+            class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            Compact View
+          </button>
+          <button onclick="printFullSummary()"
+            class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            Print All Visits
+          </button>
+          <button onclick="openEditPatientModal()"
+            class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            Edit Patient
+          </button>
+          <button onclick="openVisitModal()"
+            class="rounded-xl bg-teal-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-teal-700">
+            + Add Visit
+          </button>
+        </div>
+      </div>
+
+      <!-- Patient Biodata & Alerts -->
+      <div id="patientHeaderCard" class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm"></div>
+
+      <!-- Complete Visits Summary List -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 id="visitsHeading" class="text-xs font-bold uppercase tracking-wide text-slate-600">All Visits Summary</h3>
+        </div>
+        <div id="visitsTimeline" class="space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: NEW / EDIT PATIENT -->
+  <div id="patientModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/60 p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-xl rounded-2xl bg-white p-5 sm:p-6 shadow-xl my-6">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 id="patientModalTitle" class="text-lg font-bold text-slate-900">New Patient File</h3>
+        <button onclick="closeModal('patientModal')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+
+      <form id="patientForm" class="space-y-3.5">
+        <input type="hidden" id="editPatientId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name *</label>
+            <input id="pFullName" type="text" required placeholder="Patient full name"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">File Number (Auto if blank)</label>
+            <input id="pFileNumber" type="text" placeholder="e.g. PT-101"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Phone</label>
+            <input id="pPhone" type="tel" placeholder="Phone number"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Age / DOB</label>
+            <input id="pAge" type="text" placeholder="e.g. 29 yrs"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Sex</label>
+            <select id="pSex" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none">
+              <option value="">Select</option>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-rose-700 mb-1">Allergies</label>
+            <input id="pAllergies" type="text" placeholder="Drug or food allergies"
+              class="w-full rounded-xl border border-rose-200 bg-rose-50/40 px-3 py-2 text-sm focus:border-rose-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-amber-700 mb-1">Chronic Conditions</label>
+            <input id="pChronic" type="text" placeholder="e.g. Diabetes, Hypertension"
+              class="w-full rounded-xl border border-amber-200 bg-amber-50/40 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Blood Group</label>
+            <input id="pBlood" type="text" placeholder="e.g. O+"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Residence</label>
+            <input id="pResidence" type="text" placeholder="Area / Town"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Next of Kin</label>
+            <input id="pKin" type="text" placeholder="Name & contact"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('patientModal')"
+            class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button id="savePatientBtn" type="submit"
+            class="rounded-xl bg-teal-600 px-5 py-2 text-sm font-semibold text-white hover:bg-teal-700">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD / EDIT VISIT RECORD (ALL TEXT) -->
+  <div id="visitModal" class="fixed inset-0 z-40 hidden items-start justify-center bg-slate-900/60 p-3 sm:p-5 overflow-y-auto">
+    <div class="w-full max-w-2xl rounded-2xl bg-white p-5 sm:p-6 shadow-xl my-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <div>
+          <h3 id="visitModalTitle" class="text-lg font-bold text-slate-900">Record Visit Details</h3>
+          <p id="visitPatientSubtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closeModal('visitModal')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+
+      <form id="visitForm" class="space-y-4">
+        <input type="hidden" id="editVisitId" />
+
+        <!-- Vitals: BP, Temp, Pulse, Weight, SpO2 -->
+        <div class="rounded-xl bg-slate-50 p-3 border border-slate-200">
+          <p class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Vitals (BP, Temp, Pulse, Weight, SpO2)</p>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">BP</label>
+              <input id="vBp" type="text" placeholder="120/80 mmHg" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Temp</label>
+              <input id="vTemp" type="text" placeholder="36.7 °C" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Pulse</label>
+              <input id="vPulse" type="text" placeholder="74 bpm" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Weight</label>
+              <input id="vWeight" type="text" placeholder="70 kg" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">SpO2</label>
+              <input id="vSpo2" type="text" placeholder="98%" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Symptoms -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Symptoms</label>
+          <textarea id="vSymptoms" rows="2" placeholder="Enter patient symptoms and complaints..."
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"></textarea>
+        </div>
+
+        <!-- Findings / Tests Done and Their Results -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Findings / Tests Done and Their Results</label>
+          <textarea id="vFindingsTests" rows="3" placeholder="Examination findings, tests ordered/done, and test results (e.g. Malaria RDT: Negative, FBC: Hb 13.4 g/dL, Urinalysis: Normal)..."
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"></textarea>
+        </div>
+
+        <!-- Diagnosis & Follow-up -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Diagnosis</label>
+            <input id="vDiagnosis" type="text" placeholder="Working or final diagnosis"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Follow-up Note</label>
+            <input id="vFollowUp" type="text" placeholder="Return advice / review note"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Medication Given -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Medication Given</label>
+          <textarea id="vMedication" rows="3" placeholder="Drug names, dosage, frequency, duration..."
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:border-teal-600 focus:outline-none"></textarea>
+        </div>
+
+        <!-- Doctor's Comments or Lab Says -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Doctor's Comments / Lab Says</label>
+          <textarea id="vComments" rows="2" placeholder="Doctor's clinical comments or what the lab says..."
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"></textarea>
+        </div>
+
+        <!-- Billing -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-slate-50 p-3 border border-slate-200">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Amount Charged</label>
+            <input id="vCharged" type="number" step="0.01" placeholder="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Amount Paid</label>
+            <input id="vPaid" type="number" step="0.01" placeholder="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Payment Mode</label>
+            <select id="vPayMode" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm">
+              <option value="Cash">Cash</option>
+              <option value="M-Pesa">M-Pesa</option>
+              <option value="Card / Bank">Card / Bank</option>
+              <option value="Insurance">Insurance</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('visitModal')"
+            class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button id="saveVisitBtn" type="submit"
+            class="rounded-xl bg-teal-600 px-5 py-2 text-sm font-semibold text-white hover:bg-teal-700">Save Visit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- User Account and Payment Panel -->
+  <div id="accountModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/60 p-3 overflow-y-auto">
+    <div class="w-full max-w-2xl rounded-2xl bg-white p-5 shadow-xl my-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-bold text-slate-900">User Account</h3>
+        <button id="accountModalClose" onclick="closeModal('accountModal')" class="text-slate-400 text-2xl leading-none">&times;</button>
+      </div>
+      <div id="accountContent" class="mt-4 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Suspended Account Modal -->
+  <div id="suspendedModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/95 p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-5 text-center">
+      <h3 class="text-lg font-bold text-slate-900">Account suspended</h3>
+      <p class="mt-2 text-sm text-slate-600">Your account is temporarily unavailable. Submit a review request for the administrator.</p>
+      <textarea id="suspensionReason" rows="3" placeholder="Reason or additional information" class="mt-4 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+      <button id="suspensionReviewBtn" type="button" onclick="requestSuspensionReview()" class="mt-3 w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white">Request account review</button>
+      <a href="https://wa.me/254710911645" target="_blank" rel="noopener noreferrer" class="mt-3 inline-block text-sm font-semibold text-teal-700">Chat with customer care</a>
+    </div>
+  </div>
+
+  <!-- Service Selection Modal -->
+  <div id="serviceChooserModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 p-3">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl">
+      <div class="mb-4">
+        <p class="text-xs font-bold uppercase tracking-wide text-teal-700">Choose Workspace</p>
+        <h3 class="mt-1 text-xl font-bold text-slate-900">What are you recording today?</h3>
+      </div>
+      <div id="serviceChooserCards" class="grid gap-3 sm:grid-cols-2"></div>
+    </div>
+  </div>
+
+  <!-- Medical Sales Modal -->
+  <div id="salesModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/60 p-3 overflow-y-auto">
+    <div class="w-full max-w-3xl rounded-2xl bg-white p-5 shadow-xl my-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="salesModalTitle" class="text-lg font-bold text-slate-900">Medical Sales</h3>
+        <button onclick="closeModal('salesModal')" class="text-slate-400 text-2xl leading-none">&times;</button>
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" id="salesTotals"></div>
+      <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_150px_auto]">
+        <select id="salesPeriod" onchange="loadSales()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"><option value="all">All sales</option><option value="today">Today</option><option value="week">This week</option><option value="month">This month</option><option value="6months">Last 6 months</option><option value="year">This year</option></select>
+        <input id="salesDate" type="date" onchange="loadSales()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        <button type="button" onclick="exportSalesPdf()" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700">Export PDF</button>
+      </div>
+      <form id="salesForm" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px_auto]">
+        <input id="saleItem" required placeholder="Item sold" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+        <input id="salePrice" type="number" min="0.01" step="0.01" required placeholder="Selling price" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+        <button id="saveSaleBtn" type="submit" class="rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white">Add sale</button>
+      </form>
+      <div class="mt-4">
+        <h4 class="mb-2 text-xs font-bold uppercase text-slate-600">Recent sales</h4>
+        <div id="salesList" class="max-h-72 space-y-2 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Appointments Modal -->
+  <div id="appointmentsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/60 p-3 overflow-y-auto">
+    <div class="w-full max-w-4xl rounded-2xl bg-white p-5 shadow-xl my-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-bold text-slate-900">Patient Appointments</h3>
+        <button onclick="closeModal('appointmentsModal')" class="text-slate-400 text-2xl leading-none">&times;</button>
+      </div>
+      <form id="appointmentForm" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_160px_150px_130px_auto]">
+        <input id="appointmentName" required placeholder="Patient name" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+        <input id="appointmentPhone" type="tel" required placeholder="Phone number" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+        <input id="appointmentDate" type="date" required class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+        <input id="appointmentTime" type="time" required class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+        <button id="saveAppointmentBtn" type="submit" class="rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white">Add appointment</button>
+      </form>
+      <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
+        <select id="appointmentsPeriod" onchange="loadAppointments()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"><option value="all">All appointments</option><option value="today">Today</option><option value="week">This week</option><option value="month">This month</option><option value="6months">Last 6 months</option><option value="year">This year</option></select>
+        <button type="button" onclick="exportAppointmentsPdf()" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700">Export PDF</button>
+      </div>
+      <div id="appointmentsList" class="mt-4 max-h-96 space-y-2 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Print Area -->
+  <div id="printArea" class="hidden"></div>
+
+  <script>
+    let currentSalesType = sessionStorage.getItem('current_sales_type') || 'medical';
+
+    function openPatientForAccount() {
+      const accountType = DOCTOR?.account_type || 'medical';
+      if (accountType === 'other') return unauthorizedFeature('Patient Digital Book');
+      openPatientModal();
+    }
+
+    function openMedicalSalesForAccount() {
+      const accountType = DOCTOR?.account_type || 'medical';
+      if (accountType !== 'medical') return unauthorizedFeature('Medical Sales');
+      currentSalesType = 'medical';
+      openSalesModal();
+    }
+
+    function openAppointmentsForAccount() {
+      const accountType = DOCTOR?.account_type || 'medical';
+      if (accountType === 'other') return unauthorizedFeature('Patient Appointments');
+      openAppointmentsModal();
+    }
+
+    function applyWorkspaceVisibility(accountType) {
+      const patientControls = document.getElementById('newPatientTopBtn');
+      const appointmentControl = document.getElementById('appointmentsTopBtn');
+      const medicalSalesControl = document.getElementById('medicalSalesTopBtn');
+      const dashboard = document.getElementById('dashboardView');
+      if (accountType === 'other') {
+        patientControls?.classList.add('hidden');
+        appointmentControl?.classList.add('hidden');
+        medicalSalesControl?.classList.add('hidden');
+        dashboard?.classList.add('hidden');
+      } else {
+        patientControls?.classList.remove('hidden');
+        appointmentControl?.classList.remove('hidden');
+        medicalSalesControl?.classList.remove('hidden');
+        dashboard?.classList.remove('hidden');
+      }
+    }
+
+    function openPaymentGate(account) {
+      let gate = document.getElementById('paymentLockScreen');
+      if (!gate) {
+        gate = document.createElement('div');
+        gate.id = 'paymentLockScreen';
+        document.body.appendChild(gate);
+      }
+      gate.className = 'fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950 p-4';
+      document.querySelector('header')?.classList.add('hidden');
+      document.getElementById('otherSalesWorkspace')?.classList.add('hidden');
+      document.getElementById('dashboardView')?.classList.add('hidden');
+      document.getElementById('patientFileView')?.classList.add('hidden');
+      closeModal('accountModal');
+      const dailyRate = Number(account.daily_rate || (account.account_type === 'other' ? 30 : 50));
+      const smsCharge = account.sms_notifications ? 2 : 0;
+      gate.innerHTML = `
+        <div class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
+          <div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-center">
+            <h2 class="text-lg font-bold text-slate-900">Your account access has run out</h2>
+            <p class="mt-2 text-sm text-slate-600">Only payments and payment history are available until access is restored.</p>
+          </div>
+          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div><label class="block text-xs font-semibold text-slate-600">M-Pesa number</label><input id="paymentGatePhone" type="tel" value="${escapeHtml(account.phone || '')}" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+            <div><label class="block text-xs font-semibold text-slate-600">Days to add</label><input id="paymentGateDays" type="number" min="1" value="30" oninput="updatePaymentGateAmount(${dailyRate}, ${smsCharge})" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+          </div>
+          <div class="mt-3 rounded-xl border border-teal-200 bg-teal-50 p-3 text-center"><p class="text-xs text-slate-600">Amount to pay</p><p id="paymentGateAmount" class="mt-1 text-2xl font-bold text-teal-800">KSh ${(dailyRate * 30 + smsCharge).toFixed(2)}</p><p class="mt-1 text-[11px] text-slate-500">${smsCharge ? 'Includes KSh 2.00 SMS notification charge' : 'SMS notification charge: off'}</p></div>
+          <div class="mt-3 flex flex-col gap-2 sm:flex-row"><button id="paymentGateBtn" type="button" onclick="startPaymentGatePayment()" class="flex-1 rounded-lg bg-slate-900 px-4 py-3 text-sm font-semibold text-white">Pay with M-Pesa</button><button id="paymentGateRefreshBtn" type="button" onclick="refreshPaymentGate()" class="flex-1 rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700">Refresh payment status</button></div>
+          <p id="paymentGateStatus" class="mt-3 text-center text-xs text-slate-600"></p>
+          <div class="mt-4"><h3 class="mb-2 text-xs font-bold uppercase text-slate-600">Payment history</h3><div id="paymentGateHistory" class="space-y-2"><p class="text-xs text-slate-500">Loading payment history...</p></div></div>
+        </div>`;
+      apiFetch('/api/account/payments').then(payments => {
+        document.getElementById('paymentGateHistory').innerHTML = payments.length ? payments.map(p => `<div class="rounded-lg border border-slate-200 px-3 py-2 text-xs"><span>${escapeHtml(p.created_at)} • ${p.days} days</span><strong class="ml-2">KSh ${Number(p.amount).toFixed(2)} • ${p.status === 'successful' ? 'Paid' : escapeHtml(p.status)}</strong>${p.mpesa_receipt ? `<p class="mt-1 text-emerald-700">M-Pesa token: ${escapeHtml(p.mpesa_receipt)}</p>` : ''}</div>`).join('') : '<p class="text-xs text-slate-500">No payments yet.</p>';
+      }).catch(() => {});
+    }
+
+    function openAccountWorkspace(account) {
+      const accountType = account?.account_type || 'medical';
+      const expiry = account?.access_expires_at ? new Date(account.access_expires_at).getTime() : 0;
+      if (expiry && expiry <= Date.now()) {
+        openPaymentGate(account);
+        return;
+      }
+      applyWorkspaceVisibility(accountType);
+      if (accountType === 'other') {
+        currentSalesType = 'other';
+        openOtherSalesWorkspace();
+      } else {
+        sessionStorage.setItem('active_workspace', 'patients');
+        showDashboard();
+      }
+    }
+
+    function updateRegistrationPurposeField() {
+      const purpose = document.getElementById('regAccountType')?.value;
+      const nameInput = document.getElementById('regHospital');
+      if (nameInput) nameInput.placeholder = purpose === 'other' ? 'Business name' : 'Hospital name';
+    }
+
+    function openServiceChooser() {
+      const accountType = DOCTOR?.account_type || 'medical';
+      const cards = [];
+
+      if (accountType === 'other') {
+        cards.push(`<button onclick="chooseService('other')" class="rounded-xl border border-slate-200 p-4 text-left hover:border-teal-500"><strong class="block text-sm">Goods & Services Sales</strong><span class="mt-1 block text-xs text-slate-500">Record goods and services sold</span></button>`);
+      } else if (accountType === 'medical') {
+        cards.push(`<button onclick="chooseService('medical')" class="rounded-xl border border-slate-200 p-4 text-left hover:border-teal-500"><strong class="block text-sm">Medical Sales</strong><span class="mt-1 block text-xs text-slate-500">Medicines and medical items</span></button>`);
+        cards.push(`<button onclick="chooseService('patients')" class="rounded-xl border border-slate-200 p-4 text-left hover:border-teal-500"><strong class="block text-sm">Patient Digital Book</strong><span class="mt-1 block text-xs text-slate-500">Patient files and appointments</span></button>`);
+      }
+
+      cards.push(`<button onclick="chooseService('account')" class="rounded-xl border border-slate-200 p-4 text-left hover:border-teal-500"><strong class="block text-sm">Account Settings</strong><span class="mt-1 block text-xs text-slate-500">Profile, security, payments, and notifications</span></button>`);
+      document.getElementById('serviceChooserCards').innerHTML = cards.join('');
+      openModal('serviceChooserModal');
+    }
+
+    function openSalesModalForAccount() {
+      chooseService('sales');
+    }
+
+    function unauthorizedFeature(feature) {
+      showToast(`${feature} is not enabled for this account. Contact customer care for assistance.`, true);
+      window.setTimeout(() => { window.open('https://wa.me/254710911645', '_blank', 'noopener,noreferrer'); }, 700);
+    }
+
+    function chooseService(type) {
+      closeModal('serviceChooserModal');
+      const accountType = DOCTOR?.account_type || 'medical';
+      const canPatients = accountType === 'medical';
+      const canMedicalSales = accountType === 'medical';
+      const canOtherSales = accountType === 'other';
+
+      if (type === 'account') {
+        openAccountPanel();
+        return;
+      }
+      if (type === 'patients' && !canPatients) {
+        unauthorizedFeature('Patient Digital Book');
+        return;
+      }
+      if (type === 'medical' && !canMedicalSales) {
+        unauthorizedFeature('Medical Sales');
+        return;
+      }
+      if ((type === 'other' || type === 'sales') && !canOtherSales) {
+        unauthorizedFeature('Goods & Services Sales');
+        return;
+      }
+      sessionStorage.setItem('active_workspace', type);
+      if (type === 'patients') {
+        applyWorkspaceVisibility('medical');
+        showDashboard();
+        return;
+      }
+      if (type === 'sales') {
+        currentSalesType = canOtherSales && accountType === 'other' ? 'other' : 'medical';
+      } else {
+        currentSalesType = type;
+      }
+      sessionStorage.setItem('current_sales_type', currentSalesType);
+      openSalesModal();
+    }
+
+    const DEPLOYED_BACKEND_URL = 'https://doctors-records.vercel.app';
+    const RENDER_BACKEND_URL = 'https://doctors-records.onrender.com';
+    const LOCAL_BACKEND_URL = 'http://127.0.0.1:3000';
+    const configuredBackend = new URLSearchParams(window.location.search).get('api')
+      || window.MEDIFILE_API_BASE
+      || document.querySelector('meta[name="medifile-api-base"]')?.content
+      || DEPLOYED_BACKEND_URL;
+    const isLocalFrontend = window.location.protocol === 'file:'
+      || ['localhost', '127.0.0.1', '0.0.0.0'].includes(window.location.hostname);
+    const BACKEND_URL = isLocalFrontend ? LOCAL_BACKEND_URL : configuredBackend;
+    const PAYMENT_SERVER = 'https://parero.vercel.app';
+
+    const API_BASE = BACKEND_URL.replace(/\/$/, '');
+    const API_BASES = isLocalFrontend ? [API_BASE] : [API_BASE, RENDER_BACKEND_URL.replace(/\/$/, '')];
+    let CLINIC_PIN = '';
+    let DOCTOR_TOKEN = '';
+    let DOCTOR = null;
+    let pendingDoctorId = null;
+    let pendingResetDoctorId = null;
+    let pendingOtpPurpose = 'phone';
+    let currentPatient = null;
+    let currentVisits = [];
+    let compactMode = false;
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-4 right-4 z-50 max-w-sm rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg ${isError ? 'bg-rose-600' : 'bg-slate-900'}`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 4500);
+    }
+
+    async function apiFetch(path, options = {}) {
+      const fetchJson = async (targetPath) => {
+        let res;
+        let lastError;
+        for (const base of API_BASES) {
+          try {
+            res = await fetch(`${base}${targetPath}`, {
+              ...options,
+              headers: {
+            'Content-Type': 'application/json',
+            'x-clinic-pin': CLINIC_PIN,
+            'x-doctor-token': DOCTOR_TOKEN,
+                ...(options.headers || {})
+              }
+            });
+            break;
+          } catch (error) {
+            lastError = error;
+          }
+        }
+        if (!res) throw lastError || new Error(`Could not reach StackcraftsStudio API.`);
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          return { res, data: null, isHtml: true };
+        }
+        return { res, data, isHtml: false };
+      };
+
+      let result;
+      try {
+        result = await fetchJson(path);
+      } catch (error) {
+        throw new Error(`Could not reach StackcraftsStudio API at ${API_BASE}. Start the backend or check the API URL.`);
+      }
+
+      if (result.res.status === 404 && path.startsWith('/api')) {
+        const altPath = path.replace(/^\/api/, '') || '/';
+        const altResult = await fetchJson(altPath);
+        if (altResult.res.status !== 404) {
+          result = altResult;
+        }
+      }
+
+      if (result.isHtml) {
+        throw new Error(`Server returned HTML/non-JSON (HTTP ${result.res.status}). Verify BACKEND_URL (${API_BASE}) and Vercel deployment.`);
+      }
+
+      if (!result.res.ok) {
+        const error = new Error(result.data?.error || `Request failed (HTTP ${result.res.status})`);
+        Object.assign(error, result.data || {});
+        throw error;
+      }
+
+      return result.data;
+    }
+
+    function showAuthTab(tab) {
+      ['login', 'register', 'reset', 'verify'].forEach(name => {
+        const form = document.getElementById(`${name}Form`);
+        if (form) form.classList.toggle('hidden', name !== tab);
+      });
+      ['login', 'register'].forEach(name => {
+        const button = document.getElementById(`authTab${name.charAt(0).toUpperCase() + name.slice(1)}`);
+        if (button) button.className = `rounded-lg px-2 py-2 ${name === tab ? 'bg-white shadow-sm' : ''}`;
+      });
+    }
+
+    function setProcessing(button, processing, text) {
+      if (!button) return;
+      if (processing) {
+        button.dataset.originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = text;
+      } else {
+        button.disabled = false;
+        button.textContent = button.dataset.originalText || 'Submit';
+      }
+    }
+
+    function togglePassword(id, button) {
+      const input = document.getElementById(id);
+      input.type = input.type === 'password' ? 'text' : 'password';
+      button.textContent = input.type === 'password' ? 'View' : 'Hide';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitButton = e.submitter;
+      setProcessing(submitButton, true, 'Signing in...');
+      try {
+        const data = await apiFetch('/api/account/login', { method: 'POST', body: JSON.stringify({
+          phone: document.getElementById('loginPhone').value,
+          password: document.getElementById('loginPassword').value
+        }) });
+        if (data.needs_login_otp) {
+          pendingDoctorId = data.doctor_id;
+          pendingOtpPurpose = 'login';
+          showAuthTab('verify');
+          showToast(data.message || 'Enter the login verification code sent to your mobile number.');
+          return;
+        }
+        pendingOtpPurpose = 'phone';
+        DOCTOR_TOKEN = data.token;
+        DOCTOR = data.doctor;
+        sessionStorage.setItem('doctor_token', DOCTOR_TOKEN);
+        document.getElementById('authScreen').classList.add('hidden');
+        openAccountWorkspace(data.doctor);
+      } catch (err) {
+        if (err.suspended) {
+          pendingDoctorId = err.doctor_id;
+          document.getElementById('authScreen').classList.add('hidden');
+          openModal('suspendedModal');
+        } else if (err.message?.includes('Verify')) {
+          pendingDoctorId = err.doctor_id;
+          showAuthTab('verify');
+        }
+        showToast(err.message, true);
+      } finally {
+        setProcessing(submitButton, false);
+      }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const password = document.getElementById('regPassword').value;
+      const confirm = document.getElementById('regPasswordConfirm').value;
+      if (password.length < 8) return showToast('Password must be at least 8 characters.', true);
+      if (password !== confirm) return showToast('Passwords do not match.', true);
+      const submitButton = e.submitter;
+      setProcessing(submitButton, true, 'Creating account...');
+      try {
+        const data = await apiFetch('/api/account/register', { method: 'POST', body: JSON.stringify({
+          full_name: document.getElementById('regName').value,
+          phone: document.getElementById('regPhone').value,
+          email: document.getElementById('regEmail').value,
+          hospital_name: document.getElementById('regHospital').value,
+          location: document.getElementById('regLocation').value,
+          password,
+          account_type: document.getElementById('regAccountType').value
+        }) });
+        pendingDoctorId = data.doctor_id;
+        pendingOtpPurpose = 'phone';
+        showToast(data.sms_sent === false ? 'Account created. SMS delivery failed; use Resend OTP.' : 'OTP sent to your mobile number.');
+        showAuthTab('verify');
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setProcessing(submitButton, false);
+      }
+    });
+
+    document.getElementById('verifyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitButton = e.submitter;
+      setProcessing(submitButton, true, 'Verifying...');
+      try {
+        const endpoint = pendingOtpPurpose === 'login' ? '/api/account/login-otp/verify' : '/api/account/verify-phone';
+        const data = await apiFetch(endpoint, { method: 'POST', body: JSON.stringify({ doctor_id: pendingDoctorId, code: document.getElementById('verifyCode').value }) });
+        DOCTOR_TOKEN = data.token;
+        DOCTOR = data.doctor;
+        sessionStorage.setItem('doctor_token', DOCTOR_TOKEN);
+        document.getElementById('authScreen').classList.add('hidden');
+        showToast('Mobile number verified.');
+        openAccountWorkspace(data.doctor);
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setProcessing(submitButton, false);
+      }
+    });
+
+    document.getElementById('resendOtpBtn').addEventListener('click', async (e) => {
+      if (!pendingDoctorId) return showToast('Create an account or sign in first.', true);
+      setProcessing(e.currentTarget, true, 'Sending OTP...');
+      try {
+        const data = await apiFetch('/api/account/otp/resend', { method: 'POST', body: JSON.stringify({ doctor_id: pendingDoctorId }) });
+        showToast(data.sms_sent === false ? 'SMS delivery failed. Please try again.' : 'A new OTP was sent to your mobile number.');
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setProcessing(e.currentTarget, false);
+      }
+    });
+
+    async function requestResetOtp() {
+      const button = document.getElementById('resetRequestBtn');
+      setProcessing(button, true, 'Sending OTP...');
+      try {
+        const data = await apiFetch('/api/account/password/request-otp', { method: 'POST', body: JSON.stringify({ phone: document.getElementById('resetPhone').value }) });
+        pendingResetDoctorId = data.doctor_id;
+        document.getElementById('resetCode').classList.remove('hidden');
+        document.getElementById('resetCheckBtn').classList.remove('hidden');
+        showToast(data.sms_sent === false ? 'OTP could not be sent by SMS.' : 'A password reset OTP was sent to your mobile number.');
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setProcessing(button, false);
+      }
+    }
+
+    async function checkResetOtp() {
+      const button = document.getElementById('resetCheckBtn');
+      setProcessing(button, true, 'Checking OTP...');
+      try {
+        await apiFetch('/api/account/password/check-otp', { method: 'POST', body: JSON.stringify({ doctor_id: pendingResetDoctorId, code: document.getElementById('resetCode').value }) });
+        document.getElementById('resetFields').classList.remove('hidden');
+        document.getElementById('resetSubmitBtn').classList.remove('hidden');
+        button.classList.add('hidden');
+        showToast('OTP verified. Enter and confirm your new password.');
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setProcessing(button, false);
+      }
+    }
+
+    document.getElementById('resetForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const password = document.getElementById('resetPassword').value;
+      const confirm = document.getElementById('resetPasswordConfirm').value;
+      if (password.length < 8) return showToast('Password must be at least 8 characters.', true);
+      if (password !== confirm) return showToast('Passwords do not match.', true);
+      const submitButton = e.submitter;
+      setProcessing(submitButton, true, 'Resetting password...');
+      try {
+        await apiFetch('/api/account/password/verify-otp', { method: 'POST', body: JSON.stringify({ doctor_id: pendingResetDoctorId, code: document.getElementById('resetCode').value, password }) });
+        showToast('Password reset successfully.');
+        showAuthTab('login');
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setProcessing(submitButton, false);
+      }
+    });
+
+    async function requestSuspensionReview() {
+      const button = document.getElementById('suspensionReviewBtn');
+      setProcessing(button, true, 'Processing...');
+      try {
+        await apiFetch('/api/account/request-suspension-review-public', { method: 'POST', body: JSON.stringify({ doctor_id: pendingDoctorId, reason: document.getElementById('suspensionReason').value }) });
+        showToast('Account review requested.');
+        button.textContent = 'Review request sent';
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setProcessing(button, false);
+      }
+    }
+
+    function lockApp() {
+      document.querySelector('header')?.classList.remove('hidden');
+      document.getElementById('otherSalesWorkspace')?.classList.add('hidden');
+      sessionStorage.removeItem('doctor_token');
+      sessionStorage.removeItem('clinic_pin');
+      DOCTOR_TOKEN = '';
+      CLINIC_PIN = '';
+      DOCTOR = null;
+      document.getElementById('loginPassword').value = '';
+      showAuthTab('login');
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
+
+    let currentSales = [];
+    let currentAppointments = [];
+    let otherSalesAnalysis = null;
+    let medicalSalesAnalysis = null;
+
+    async function openOtherSalesWorkspace() {
+      document.querySelector('header')?.classList.add('hidden');
+      document.getElementById('dashboardView')?.classList.add('hidden');
+      document.getElementById('patientFileView')?.classList.add('hidden');
+      document.getElementById('otherSalesWorkspace')?.classList.remove('hidden');
+      await loadOtherSales();
+    }
+
+    async function loadOtherSales() {
+      try {
+        const period = document.getElementById('otherSalesPeriod')?.value || 'all';
+        const selectedDate = document.getElementById('otherSalesDate')?.value || '';
+        const data = await apiFetch(`/api/account/sales?period=${encodeURIComponent(period)}&sales_type=other&date=${encodeURIComponent(selectedDate)}`);
+        otherSalesAnalysis = data;
+        const selectedLabel = selectedDate ? `Selected ${selectedDate}` : 'Selected period';
+        document.getElementById('otherSalesTotals').innerHTML = `
+          <div class="rounded-xl border border-slate-200 bg-white p-3"><p class="text-xs text-slate-500">Today</p><p class="mt-1 text-lg font-bold">KSh ${Number(data.today).toFixed(2)}</p></div>
+          <div class="rounded-xl border border-slate-200 bg-white p-3"><p class="text-xs text-slate-500">Week</p><p class="mt-1 text-lg font-bold">KSh ${Number(data.week).toFixed(2)}</p></div>
+          <div class="rounded-xl border border-slate-200 bg-white p-3"><p class="text-xs text-slate-500">Month</p><p class="mt-1 text-lg font-bold">KSh ${Number(data.month).toFixed(2)}</p></div>
+          <div class="rounded-xl border border-slate-200 bg-white p-3"><p class="text-xs text-slate-500">All time</p><p class="mt-1 text-lg font-bold">KSh ${Number(data.all_time).toFixed(2)}</p></div>
+          <div class="col-span-2 rounded-xl border border-teal-200 bg-teal-50 p-3 sm:col-span-4"><p class="text-xs text-slate-500">${selectedLabel}</p><p class="mt-1 text-xl font-bold text-teal-700">KSh ${Number(data.selected).toFixed(2)}</p></div>`;
+        document.getElementById('otherSalesList').innerHTML = data.sales.length ? data.sales.map(sale => `<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm"><strong>${escapeHtml(sale.item_name)}</strong><span class="text-xs text-slate-500">${formatDate(sale.sold_at)}</span><span class="font-bold text-teal-700">KSh ${Number(sale.selling_price).toFixed(2)}</span><button type="button" onclick="editOtherSale(${sale.id})" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold">Edit</button></div>`).join('') : '<p class="text-xs text-slate-500">No sales recorded.</p>';
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function editOtherSale(id) {
+      const sales = await apiFetch(`/api/account/sales?period=all&sales_type=other`);
+      const sale = sales.sales.find(item => item.id === id);
+      if (!sale) return;
+      const itemName = prompt('Good or service sold', sale.item_name);
+      if (itemName === null) return;
+      const price = prompt('Selling price', sale.selling_price);
+      if (price === null) return;
+      const numericPrice = Number(price);
+      if (!itemName.trim() || !Number.isFinite(numericPrice) || numericPrice <= 0) return showToast('Enter a valid item and price.', true);
+      await apiFetch(`/api/account/sales/${id}`, { method: 'PUT', body: JSON.stringify({ item_name: itemName, selling_price: numericPrice, sales_type: 'other' }) });
+      showToast('Sale updated.');
+      await loadOtherSales();
+    }
+
+    function exportOtherSalesPdf() {
+      const periodSelect = document.getElementById('otherSalesPeriod');
+      const periodLabel = document.getElementById('otherSalesDate')?.value
+        ? `Specific day: ${document.getElementById('otherSalesDate').value}`
+        : (periodSelect?.selectedOptions?.[0]?.textContent || 'All time');
+      const institutionName = DOCTOR?.hospital_name || 'Business Name';
+      const analysis = otherSalesAnalysis || {};
+      const totalsTable = `<table><thead><tr><th>Analysis</th><th>Total Cost</th></tr></thead><tbody><tr><td>Today</td><td>KSh ${Number(analysis.today || 0).toFixed(2)}</td></tr><tr><td>Week</td><td>KSh ${Number(analysis.week || 0).toFixed(2)}</td></tr><tr><td>Month</td><td>KSh ${Number(analysis.month || 0).toFixed(2)}</td></tr><tr><td>All time</td><td>KSh ${Number(analysis.all_time || 0).toFixed(2)}</td></tr><tr><td>${escapeHtml(periodLabel)}</td><td>KSh ${Number(analysis.selected || 0).toFixed(2)}</td></tr></tbody></table>`;
+      const rows = Array.from(document.querySelectorAll('#otherSalesList > div')).map(row => {
+        const cells = row.querySelectorAll('strong, span');
+        return `<tr><td>${escapeHtml(cells[0]?.textContent || '')}</td><td>${escapeHtml(cells[1]?.textContent || '')}</td><td>${escapeHtml(cells[2]?.textContent || '')}</td></tr>`;
+      }).join('');
+      const printArea = document.getElementById('printArea');
+      printArea.classList.remove('hidden');
+      printArea.innerHTML = `<div style="font-family:sans-serif;max-width:900px;margin:auto"><h1>${escapeHtml(institutionName)}</h1><h2>Goods & Services Sales Analysis</h2><p><strong>Period:</strong> ${escapeHtml(periodLabel)}</p><style>table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;font-size:12px}</style>${totalsTable}<h3>Sales Records</h3><table><thead><tr><th>Item or Service</th><th>Date & Time</th><th>Price</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      window.print();
+      printArea.classList.add('hidden');
+    }
+
+    async function saveOtherSale() {
+      const button = document.getElementById('saveOtherSaleBtn');
+      const item = document.getElementById('otherSaleItem').value.trim();
+      const price = Number(document.getElementById('otherSalePrice').value);
+      if (!item || !Number.isFinite(price) || price <= 0) return showToast('Enter a valid item and price.', true);
+      setProcessing(button, true, 'Processing...');
+      try {
+        await apiFetch('/api/account/sales', { method: 'POST', body: JSON.stringify({ item_name: item, selling_price: price, sales_type: 'other' }) });
+        document.getElementById('otherSaleItem').value = '';
+        document.getElementById('otherSalePrice').value = '';
+        showToast('Sale recorded.');
+        await loadOtherSales();
+      } catch (err) { showToast(err.message, true); }
+      finally { setProcessing(button, false); }
+    }
+
+    function updatePaymentGateAmount(dailyRate, smsCharge) {
+      const days = Math.max(1, Number(document.getElementById('paymentGateDays')?.value || 1));
+      const amountElement = document.getElementById('paymentGateAmount');
+      if (amountElement) amountElement.textContent = `KSh ${(dailyRate * days + smsCharge).toFixed(2)}`;
+    }
+
+    async function refreshPaymentGate() {
+      const status = document.getElementById('paymentGateStatus');
+      const button = document.getElementById('paymentGateRefreshBtn');
+      setProcessing(button, true, 'Checking...');
+      try {
+        const account = await apiFetch('/api/account/me');
+        if ((account.remaining_ms || 0) > 0) {
+          status.textContent = 'Payment confirmed. Opening your account...';
+          DOCTOR = account;
+          document.getElementById('paymentLockScreen')?.remove();
+          document.querySelector('header')?.classList.remove('hidden');
+          openAccountWorkspace(account);
+        } else {
+          status.textContent = 'Payment not active yet. The account remains locked.';
+        }
+      } catch (err) {
+        status.textContent = err.message;
+      } finally {
+        setProcessing(button, false);
+      }
+    }
+
+    async function startPaymentGatePayment() {
+      const button = document.getElementById('paymentGateBtn');
+      const status = document.getElementById('paymentGateStatus');
+      const phoneNumber = document.getElementById('paymentGatePhone').value.replace(/[^0-9+]/g, '').trim();
+      const days = Math.max(1, Number(document.getElementById('paymentGateDays').value || 1));
+      if (button.disabled) return;
+      if (!phoneNumber) {
+        status.textContent = 'Enter the M-Pesa mobile number.';
+        return;
+      }
+      setProcessing(button, true, 'Waiting for M-Pesa...');
+      try {
+        const estimate = await apiFetch('/api/account/payments/stk-push', { method: 'POST', body: JSON.stringify({ days, phone_number: phoneNumber }) });
+        status.textContent = `Sending M-Pesa prompt for KSh ${estimate.amount.toFixed(2)}…`;
+        const response = await fetch(`${API_BASE}/api/stk-push`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: estimate.amount, phone_number: phoneNumber }) });
+        const result = await response.json();
+        if (!response.ok || result.success !== true) throw new Error(result.message || result.error || 'Could not send M-Pesa prompt.');
+        const statusTimer = setInterval(async () => {
+          try {
+            const statusResponse = await fetch(`${API_BASE}/api/status`);
+            const paymentStatus = await statusResponse.json();
+            if (paymentStatus.status !== true) return;
+            clearInterval(statusTimer);
+            const callback = paymentStatus.response || {};
+            const receipt = callback.MpesaReceiptNumber || callback.mpesa_receipt || callback.mpesa_token || callback.receipt_number;
+            const code = Number(callback.ResultCode ?? callback.result_code ?? callback.resultCode);
+            if (code === 0) {
+              await apiFetch(`/api/account/payments/${estimate.payment_id}/complete`, { method: 'POST', body: JSON.stringify({ callback, receipt, transaction_id: result.transaction_id || estimate.transaction_id }) });
+              status.textContent = `Paid • Amount: KSh ${estimate.amount.toFixed(2)} • M-Pesa token: ${receipt || 'Pending receipt'} • ${estimate.days} day${estimate.days === 1 ? '' : 's'} paid`;
+              DOCTOR = await apiFetch('/api/account/me');
+              if ((DOCTOR.remaining_ms || 0) <= 0) {
+                status.textContent = 'Payment recorded, but access is not active yet. Use Refresh payment status.';
+                setProcessing(button, false);
+                return;
+              }
+              document.getElementById('paymentLockScreen')?.remove();
+              document.getElementById('accountModal').classList.remove('z-[70]');
+              document.getElementById('accountModal')?.classList.remove('pointer-events-none');
+              document.querySelector('header')?.classList.remove('hidden');
+              openAccountWorkspace(DOCTOR);
+            } else {
+              status.textContent = 'Payment not completed. Try again.';
+            }
+            setProcessing(button, false);
+          } catch (err) {
+            status.textContent = err.message || 'Could not confirm payment status.';
+            setProcessing(button, false);
+          }
+        }, 3000);
+      } catch (err) {
+        status.textContent = err.message;
+        setProcessing(button, false);
+      }
+    }
+
+    async function openSalesModal() {
+      document.getElementById('salesModalTitle').textContent = currentSalesType === 'other' ? 'Goods & Services Sales' : 'Medical Sales';
+      document.getElementById('saleItem').placeholder = currentSalesType === 'other' ? 'Good or service sold' : 'Medical item sold';
+      openModal('salesModal');
+      await loadSales();
+    }
+
+    async function loadSales() {
+      try {
+        const period = document.getElementById('salesPeriod')?.value || 'all';
+        const selectedDate = document.getElementById('salesDate')?.value || '';
+        const data = await apiFetch(`/api/account/sales?period=${encodeURIComponent(period)}&sales_type=${encodeURIComponent(currentSalesType)}&date=${encodeURIComponent(selectedDate)}`);
+        medicalSalesAnalysis = data;
+        document.getElementById('salesTotals').innerHTML = `
+          <div class="rounded-xl border border-slate-200 p-3"><p class="text-xs text-slate-500">Today</p><p class="text-lg font-bold">KSh ${Number(data.today).toFixed(2)}</p></div>
+          <div class="rounded-xl border border-slate-200 p-3"><p class="text-xs text-slate-500">This week</p><p class="text-lg font-bold">KSh ${Number(data.week).toFixed(2)}</p></div>
+          <div class="rounded-xl border border-slate-200 p-3"><p class="text-xs text-slate-500">This month</p><p class="text-lg font-bold">KSh ${Number(data.month).toFixed(2)}</p></div>
+          <div class="rounded-xl border border-slate-200 p-3"><p class="text-xs text-slate-500">All time</p><p class="text-lg font-bold">KSh ${Number(data.all_time).toFixed(2)}</p></div>
+          <div class="col-span-2 rounded-xl border border-teal-200 bg-teal-50 p-3 sm:col-span-4"><p class="text-xs text-slate-500">${selectedDate ? `Selected ${selectedDate}` : 'Selected period'}</p><p class="mt-1 text-xl font-bold text-teal-700">KSh ${Number(data.selected).toFixed(2)}</p></div>`;
+        currentSales = data.sales;
+        document.getElementById('salesList').innerHTML = data.sales.length ? data.sales.map(sale => `
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm">
+            <strong>${escapeHtml(sale.item_name)}</strong>
+            <span class="text-slate-600">${formatDate(sale.sold_at)}</span>
+            <span class="font-bold text-teal-700">KSh ${Number(sale.selling_price).toFixed(2)}</span>
+            <button type="button" onclick="editSale(${sale.id})" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold">Edit</button>
+          </div>`).join('') : '<p class="text-xs text-slate-500">No sales recorded.</p>';
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function editSale(id) {
+      const sale = currentSales.find(item => item.id === id);
+      if (!sale) return;
+      const itemName = prompt('Item sold', sale.item_name);
+      if (itemName === null) return;
+      const price = prompt('Selling price', sale.selling_price);
+      if (price === null) return;
+      const numericPrice = Number(price);
+      if (!itemName.trim() || !Number.isFinite(numericPrice) || numericPrice <= 0) return showToast('Enter a valid item and price.', true);
+      await apiFetch(`/api/account/sales/${id}`, { method: 'PUT', body: JSON.stringify({ item_name: itemName, selling_price: numericPrice, sales_type: currentSalesType }) });
+      showToast('Sale updated.');
+      await loadSales();
+    }
+
+    function exportSalesPdf() {
+      const selectedDate = document.getElementById('salesDate')?.value || '';
+      const periodLabel = selectedDate ? `Specific day: ${selectedDate}` : document.getElementById('salesPeriod').selectedOptions[0].textContent;
+      const analysis = medicalSalesAnalysis || {};
+      const totalsTable = `<table><thead><tr><th>Analysis</th><th>Total Cost</th></tr></thead><tbody><tr><td>Today</td><td>KSh ${Number(analysis.today || 0).toFixed(2)}</td></tr><tr><td>Week</td><td>KSh ${Number(analysis.week || 0).toFixed(2)}</td></tr><tr><td>Month</td><td>KSh ${Number(analysis.month || 0).toFixed(2)}</td></tr><tr><td>All time</td><td>KSh ${Number(analysis.all_time || 0).toFixed(2)}</td></tr><tr><td>${escapeHtml(periodLabel)}</td><td>KSh ${Number(analysis.selected || 0).toFixed(2)}</td></tr></tbody></table>`;
+      const rows = currentSales.map(sale => `<tr><td>${escapeHtml(sale.item_name)}</td><td>${escapeHtml(formatDate(sale.sold_at))}</td><td>KSh ${Number(sale.selling_price).toFixed(2)}</td></tr>`).join('');
+      exportRecordsPdf(currentSalesType === 'other' ? 'Goods & Services Sales' : 'Medical Sales', periodLabel, `${totalsTable}<h3>Sales Records</h3><table><thead><tr><th>Item</th><th>Date & time</th><th>Price</th></tr></thead><tbody>${rows}</tbody></table>`);
+    }
+
+    document.getElementById('salesForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = document.getElementById('saveSaleBtn');
+      setProcessing(button, true, 'Processing...');
+      try {
+        await apiFetch('/api/account/sales', { method: 'POST', body: JSON.stringify({ item_name: document.getElementById('saleItem').value, selling_price: document.getElementById('salePrice').value, sales_type: currentSalesType }) });
+        document.getElementById('salesForm').reset();
+        showToast('Sale recorded.');
+        await loadSales();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setProcessing(button, false);
+      }
+    });
+
+    async function openAppointmentsModal() {
+      openModal('appointmentsModal');
+      await loadAppointments();
+    }
+
+    async function loadAppointments() {
+      try {
+        const period = document.getElementById('appointmentsPeriod').value;
+        currentAppointments = await apiFetch(`/api/account/appointments?period=${encodeURIComponent(period)}`);
+        document.getElementById('appointmentsList').innerHTML = currentAppointments.length ? currentAppointments.map(appointment => `
+          <div class="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 p-3 text-sm sm:grid-cols-[1fr_150px_120px_auto_auto] sm:items-center">
+            <div><strong>${escapeHtml(appointment.patient_name)}</strong><p class="text-xs text-slate-500">${escapeHtml(appointment.phone || 'No phone')}</p></div>
+            <span>${escapeHtml(appointment.appointment_date)}</span>
+            <span>${escapeHtml(appointment.appointment_time)}</span>
+            <label class="flex items-center gap-2 text-xs"><input type="checkbox" ${appointment.attended ? 'checked' : ''} onchange="toggleAppointment(${appointment.id}, this.checked)"> Came</label>
+            <button type="button" onclick="editAppointment(${appointment.id})" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold">Edit</button>
+          </div>`).join('') : '<p class="text-xs text-slate-500">No appointments found.</p>';
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    document.getElementById('appointmentForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = document.getElementById('saveAppointmentBtn');
+      setProcessing(button, true, 'Processing...');
+      try {
+        await apiFetch('/api/account/appointments', { method: 'POST', body: JSON.stringify({ patient_name: document.getElementById('appointmentName').value, phone: document.getElementById('appointmentPhone').value, appointment_date: document.getElementById('appointmentDate').value, appointment_time: document.getElementById('appointmentTime').value }) });
+        document.getElementById('appointmentForm').reset();
+        showToast('Appointment recorded.');
+        await loadAppointments();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setProcessing(button, false);
+      }
+    });
+
+    async function editAppointment(id) {
+      const appointment = currentAppointments.find(item => item.id === id);
+      if (!appointment) return;
+      const name = prompt('Patient name', appointment.patient_name);
+      if (name === null) return;
+      const phone = prompt('Phone number', appointment.phone || '');
+      if (phone === null) return;
+      const date = prompt('Appointment date (YYYY-MM-DD)', appointment.appointment_date);
+      if (date === null) return;
+      const time = prompt('Appointment time (24-hour HH:MM)', appointment.appointment_time);
+      if (time === null) return;
+      await apiFetch(`/api/account/appointments/${id}`, { method: 'PUT', body: JSON.stringify({ patient_name: name, phone, appointment_date: date, appointment_time: time, attended: !!appointment.attended }) });
+      showToast('Appointment updated.');
+      await loadAppointments();
+    }
+
+    async function toggleAppointment(id, attended) {
+      const appointment = currentAppointments.find(item => item.id === id);
+      if (!appointment) return;
+      await apiFetch(`/api/account/appointments/${id}`, { method: 'PUT', body: JSON.stringify({ patient_name: appointment.patient_name, phone: appointment.phone, appointment_date: appointment.appointment_date, appointment_time: appointment.appointment_time, attended }) });
+      showToast(attended ? 'Patient marked as came.' : 'Patient marked as not came.');
+      await loadAppointments();
+    }
+
+    function exportAppointmentsPdf() {
+      const periodLabel = document.getElementById('appointmentsPeriod').selectedOptions[0].textContent;
+      const rows = currentAppointments.map(item => `<tr><td>${escapeHtml(item.patient_name)}</td><td>${escapeHtml(item.phone || '')}</td><td>${escapeHtml(item.appointment_date)}</td><td>${escapeHtml(item.appointment_time)}</td><td>${item.attended ? 'Came' : 'Not came'}</td></tr>`).join('');
+      exportRecordsPdf('Patient Appointments', periodLabel, `<table><thead><tr><th>Patient</th><th>Phone</th><th>Date</th><th>Time</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`);
+    }
+
+    function exportRecordsPdf(title, period, tableHtml) {
+      const printArea = document.getElementById('printArea');
+      printArea.classList.remove('hidden');
+      const institutionName = DOCTOR?.hospital_name || (DOCTOR?.account_type === 'other' ? 'Business Name' : 'Hospital Name');
+      printArea.innerHTML = `<div style="font-family:sans-serif;max-width:900px;margin:auto"><h1>${escapeHtml(institutionName)}</h1><h2>${escapeHtml(title)}</h2><p><strong>Period:</strong> ${escapeHtml(period)}</p><style>table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;font-size:12px}</style>${tableHtml}</div>`;
+      window.print();
+      printArea.classList.add('hidden');
+    }
+
+    async function openAccountPanel() {
+      document.querySelector('header')?.classList.remove('hidden');
+      openModal('accountModal');
+      try {
+        DOCTOR = await apiFetch('/api/account/me');
+        if ((DOCTOR.remaining_ms || 0) <= 0) {
+          openPaymentGate(DOCTOR);
+          return;
+        }
+        document.getElementById('accountModalClose')?.classList.remove('hidden');
+        document.getElementById('accountModal')?.classList.remove('pointer-events-none');
+        const payments = await apiFetch('/api/account/payments');
+        const notifications = await apiFetch('/api/account/notifications');
+        const performance = await apiFetch('/api/account/performance');
+        const improvements = await apiFetch('/api/account/improvements');
+        const graphMax = Math.max(1, ...performance.recent.map(item => Number(item.count || 0)));
+        const graphWidth = 560;
+        const graphHeight = 180;
+        const graphPoints = performance.recent.map((item, index) => {
+          const x = performance.recent.length <= 1 ? graphWidth / 2 : (index / (performance.recent.length - 1)) * graphWidth;
+          const y = graphHeight - (Number(item.count || 0) / graphMax) * 150;
+          return `${x},${y}`;
+        }).join(' ');
+        const graphSvg = performance.recent.length ? `
+          <svg viewBox="0 0 ${graphWidth} ${graphHeight}" class="h-44 w-full" role="img" aria-label="Recent performance line graph">
+            <polyline fill="none" stroke="#0f766e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${graphPoints}" />
+            ${performance.recent.map((item, index) => { const x = performance.recent.length <= 1 ? graphWidth / 2 : (index / (performance.recent.length - 1)) * graphWidth; const y = graphHeight - (Number(item.count || 0) / graphMax) * 150; return `<circle cx="${x}" cy="${y}" r="5" fill="#0f766e"><title>${escapeHtml(item.day)}: ${item.count}</title></circle>`; }).join('')}
+          </svg>` : '<p class="text-xs text-slate-500">No usage recorded yet.</p>';
+
+        document.getElementById('accountContent').innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-7 gap-2 border-b border-slate-100 pb-3">
+            <button id="accountBtnProfile" onclick="showAccountSection('profile')" class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white">Profile & Security</button>
+            <button id="accountBtnNotifications" onclick="showAccountSection('notifications')" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">Notifications</button>
+            <button id="accountBtnPerformance" onclick="showAccountSection('performance')" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">Performance</button>
+            <button id="accountBtnPayments" onclick="showAccountSection('payments')" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">Payments</button>
+            <button id="accountBtnSpace" onclick="showAccountSection('space')" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">Add More Days</button>
+            <button id="accountBtnComments" onclick="showAccountSection('comments')" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">Improvements</button>
+            <button type="button" onclick="exportAccountPdf()" class="col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 sm:col-span-1">Export PDF</button>
+          </div>
+
+          <div id="accountSectionProfile" class="space-y-3">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm"><strong>Account time remaining:</strong> ${DOCTOR.remaining_days || 0} days, ${DOCTOR.remaining_hours || 0} hours, ${DOCTOR.remaining_minutes || 0} minutes</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Full name</label><input id="editDoctorName" value="${escapeHtml(DOCTOR.full_name || '')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">${DOCTOR.account_type === 'other' ? 'Business name' : 'Hospital name'}</label><input id="editDoctorHospital" value="${escapeHtml(DOCTOR.hospital_name || '')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Location</label><input id="editDoctorLocation" value="${escapeHtml(DOCTOR.location || '')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></div>
+          </div>
+          <label class="flex items-center gap-2 text-sm"><input id="editDoctorSms" type="checkbox" ${DOCTOR.sms_notifications ? 'checked' : ''}> Send payment and account notifications by SMS to my registered number</label>
+          <label class="flex items-center gap-2 text-sm"><input id="editDoctorLoginOtp" type="checkbox" ${DOCTOR.login_otp_required ? 'checked' : ''}> Require SMS verification code whenever I sign in</label>
+          <button onclick="saveDoctorProfile()" class="rounded-xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white">Save profile & security</button>
+          </div>
+
+          <div id="accountSectionSpace" class="hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-100 pt-4">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">M-Pesa number</label><input id="payPhone" type="tel" value="${escapeHtml(DOCTOR.phone || '')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Days to add</label><input id="payDays" type="number" min="1" value="14" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><p class="mt-1 text-[10px] text-slate-500">SMS enabled: +KSh 2.00 in this payment.</p></div>
+            <div class="flex items-end"><button id="payMpesaBtn" onclick="startDoctorPayment()" class="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white"><span>Pay with M-Pesa</span></button></div>
+          </div>
+          <p id="paymentStatus" class="text-xs text-slate-600"></p>
+          </div>
+
+          <div id="accountSectionPerformance" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl border border-slate-200 p-3"><p class="text-xs text-slate-500">Patient files</p><p class="text-xl font-bold">${performance.patients}</p></div>
+            <div class="rounded-xl border border-slate-200 p-3"><p class="text-xs text-slate-500">Recorded visits</p><p class="text-xl font-bold">${performance.visits}</p></div>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-3">
+            <h4 class="mb-2 text-xs font-bold uppercase text-slate-600">Recent performance</h4>
+            <div class="min-h-44 overflow-x-auto">${graphSvg}</div>
+          </div>
+
+          </div>
+
+          <div id="accountSectionNotifications" class="hidden">
+            <h4 class="mb-2 text-xs font-bold uppercase text-slate-600">Notifications</h4>
+            <div class="space-y-2 max-h-40 overflow-y-auto">${notifications.length ? notifications.map(n => `<div class="rounded-xl border border-slate-200 px-3 py-2 text-xs"><strong>${escapeHtml(n.title)}</strong><p class="mt-1 text-slate-600">${escapeHtml(n.message)}</p></div>`).join('') : '<p class="text-xs text-slate-500">No notifications.</p>'}</div>
+          </div>
+
+          </div>
+
+          <div id="accountSectionComments" class="hidden space-y-3">
+            <h4 class="text-xs font-bold uppercase text-slate-600">Suggest improvements</h4>
+            <textarea id="improvementComment" rows="4" placeholder="Describe an improvement or feature request" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+            <button type="button" onclick="submitImprovement()" class="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white">Send to administrator</button>
+            <div class="space-y-2">${improvements.length ? improvements.map(item => `<div class="rounded-xl border border-slate-200 px-3 py-2 text-xs"><p>${escapeHtml(item.comment)}</p><p class="mt-1 text-slate-500">${escapeHtml(item.created_at)}</p></div>`).join('') : '<p class="text-xs text-slate-500">No improvement comments sent.</p>'}</div>
+          </div>
+
+          <div id="accountSectionPayments" class="hidden">
+            <h4 class="mb-2 text-xs font-bold uppercase text-slate-600">Payment history</h4>
+            <div class="space-y-2">${payments.length ? payments.map(p => `<div class="flex flex-wrap justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs"><span>${escapeHtml(p.created_at)} • ${p.days} days</span><strong>KSh ${Number(p.amount).toFixed(2)} • ${p.status === 'successful' ? 'Paid' : escapeHtml(p.status)}</strong>${p.mpesa_receipt ? `<span class="basis-full text-emerald-700">M-Pesa token: ${escapeHtml(p.mpesa_receipt)}</span>` : ''}</div>`).join('') : '<p class="text-xs text-slate-500">No payments yet.</p>'}</div>
+          </div>
+        `;
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function exportAccountPdf() {
+      const institutionName = DOCTOR?.hospital_name || (DOCTOR?.account_type === 'other' ? 'Business Name' : 'Hospital Name');
+      const printArea = document.getElementById('printArea');
+      printArea.classList.remove('hidden');
+      printArea.innerHTML = `<div style="font-family:sans-serif;max-width:900px;margin:auto"><h1>${escapeHtml(institutionName)}</h1><h2>User Account Summary</h2><p><strong>User:</strong> ${escapeHtml(DOCTOR.full_name)}<br><strong>Phone:</strong> ${escapeHtml(DOCTOR.phone)}<br><strong>Account time remaining:</strong> ${DOCTOR.remaining_days || 0} days, ${DOCTOR.remaining_hours || 0} hours, ${DOCTOR.remaining_minutes || 0} minutes</p></div>`;
+      window.print();
+      printArea.classList.add('hidden');
+    }
+
+    function showAccountSection(section) {
+      ['profile', 'notifications', 'performance', 'payments', 'space', 'comments'].forEach(name => {
+        document.getElementById(`accountSection${name.charAt(0).toUpperCase() + name.slice(1)}`)?.classList.toggle('hidden', name !== section);
+        const button = document.getElementById(`accountBtn${name.charAt(0).toUpperCase() + name.slice(1)}`);
+        if (button) button.className = `rounded-lg px-3 py-2 text-xs font-semibold ${name === section ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white text-slate-700'}`;
+      });
+    }
+
+    async function submitImprovement() {
+      const comment = document.getElementById('improvementComment').value.trim();
+      if (!comment) return showToast('Enter an improvement comment.', true);
+      try {
+        await apiFetch('/api/account/improvements', { method: 'POST', body: JSON.stringify({ comment }) });
+        document.getElementById('improvementComment').value = '';
+        showToast('Improvement comment sent to administrator.');
+        openAccountPanel();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function saveDoctorProfile() {
+      try {
+        DOCTOR = await apiFetch('/api/account/me', { method: 'PUT', body: JSON.stringify({
+          full_name: document.getElementById('editDoctorName').value,
+          hospital_name: document.getElementById('editDoctorHospital').value,
+          location: document.getElementById('editDoctorLocation').value,
+          sms_notifications: document.getElementById('editDoctorSms').checked,
+          login_otp_required: document.getElementById('editDoctorLoginOtp')?.checked
+        }) });
+        showToast('Profile updated.');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function startDoctorPayment() {
+      const status = document.getElementById('paymentStatus');
+      const button = document.getElementById('payMpesaBtn');
+      const phoneInput = document.getElementById('payPhone');
+      if (button.disabled) return;
+
+      const phoneNumber = phoneInput.value.replace(/[^0-9+]/g, '').trim();
+      if (!phoneNumber) {
+        status.textContent = 'Enter the M-Pesa mobile number.';
+        return;
+      }
+
+      button.disabled = true;
+      button.innerHTML = '<span class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span><span>Waiting for M-Pesa...</span>';
+      try {
+        const estimate = await apiFetch('/api/account/payments/stk-push', { method: 'POST', body: JSON.stringify({ days: document.getElementById('payDays').value, phone_number: phoneNumber }) });
+        status.textContent = `Sending M-Pesa prompt for KSh ${estimate.amount.toFixed(2)}…`;
+        const response = await fetch(`${API_BASE}/api/stk-push`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount: estimate.amount, phone_number: phoneNumber })
+        });
+        const result = await response.json();
+        if (!response.ok || result.success !== true) throw new Error(result.message || result.error || 'Could not send M-Pesa prompt.');
+        status.textContent = `Prompt sent. Reference: ${result.transaction_id || estimate.transaction_id}`;
+
+        const statusTimer = setInterval(async () => {
+          try {
+            const statusResponse = await fetch(`${API_BASE}/api/status`);
+            const paymentStatus = await statusResponse.json();
+            if (paymentStatus.status !== true) return;
+
+            clearInterval(statusTimer);
+            const callback = paymentStatus.response || {};
+            const receipt = callback.MpesaReceiptNumber || callback.mpesa_receipt || callback.mpesa_token || callback.receipt_number;
+            const code = Number(callback.ResultCode ?? callback.result_code ?? callback.resultCode);
+
+            if (code === 0) {
+              await apiFetch(`/api/account/payments/${estimate.payment_id}/complete`, { method: 'POST', body: JSON.stringify({ callback, receipt, transaction_id: result.transaction_id || estimate.transaction_id }) });
+              status.textContent = `Paid • Amount: KSh ${estimate.amount.toFixed(2)} • M-Pesa token: ${receipt || 'Pending receipt'} • ${estimate.days} day${estimate.days === 1 ? '' : 's'} paid`;
+              openAccountPanel();
+            } else {
+              status.textContent = 'Payment not completed. You can try again.';
+            }
+
+            button.disabled = false;
+            button.innerHTML = '<span>Pay with M-Pesa</span>';
+          } catch (err) {
+            status.textContent = err.message || 'Could not confirm payment status.';
+          }
+        }, 3000);
+      } catch (err) {
+        status.textContent = err.message;
+        button.disabled = false;
+        button.innerHTML = '<span>Pay with M-Pesa</span>';
+      }
+    }
+
+    async function loadDashboard() {
+      showDashboard();
+      try {
+        const data = await apiFetch('/api/dashboard');
+        document.getElementById('statTotalPatients').textContent = data.totalPatients;
+        document.getElementById('statVisitsToday').textContent = data.visitsToday;
+        document.getElementById('listHeading').textContent = 'Recent Patient Files';
+        renderPatientsList(data.recentPatients);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    let searchTimer;
+    document.getElementById('searchInput').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(searchPatients, 300);
+    });
+
+    async function searchPatients() {
+      const q = document.getElementById('searchInput').value.trim();
+      try {
+        const list = await apiFetch(`/api/patients?q=${encodeURIComponent(q)}`);
+        document.getElementById('listHeading').textContent = q ? `Search Results (${list.length})` : 'Recent Patient Files';
+        renderPatientsList(list);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function renderPatientsList(patients) {
+      const container = document.getElementById('patientsList');
+      if (!patients.length) {
+        container.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">No patient records found. Click <strong>+ New Patient</strong> to start.</div>`;
+        return;
+      }
+
+      container.innerHTML = patients.map(p => `
+        <div onclick="openPatientFile(${p.id})"
+          class="cursor-pointer rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-teal-500 transition">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">${escapeHtml(p.file_number)}</span>
+              <h3 class="mt-1 text-base font-bold text-slate-900">${escapeHtml(p.full_name)}</h3>
+            </div>
+            <span class="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700">${p.visit_count || 0} visits</span>
+          </div>
+          <p class="mt-1 text-xs text-slate-500">
+            ${escapeHtml(p.sex || '—')} • ${escapeHtml(p.age || 'Age N/A')} • ${escapeHtml(p.phone || 'No phone')}
+          </p>
+          ${p.allergies ? `<p class="mt-2 rounded-lg bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700">Allergies: ${escapeHtml(p.allergies)}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function showDashboard() {
+      document.getElementById('patientFileView').classList.add('hidden');
+      document.getElementById('dashboardView').classList.remove('hidden');
+    }
+
+    async function openPatientFile(id) {
+      try {
+        const data = await apiFetch(`/api/patients/${id}`);
+        currentPatient = data.patient;
+        currentVisits = data.visits;
+
+        document.getElementById('dashboardView').classList.add('hidden');
+        document.getElementById('patientFileView').classList.remove('hidden');
+
+        renderPatientHeader();
+        renderAllVisitsSummary();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function toggleSummaryMode() {
+      compactMode = !compactMode;
+      document.getElementById('summaryModeBtn').textContent = compactMode ? 'Show Full Summary' : 'Compact View';
+      renderAllVisitsSummary();
+    }
+
+    function renderPatientHeader() {
+      const p = currentPatient;
+      document.getElementById('patientHeaderCard').innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-lg bg-slate-900 px-2.5 py-1 font-mono text-xs font-bold text-white">${escapeHtml(p.file_number)}</span>
+              ${p.blood_group ? `<span class="rounded-lg bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-800">Blood: ${escapeHtml(p.blood_group)}</span>` : ''}
+              <span class="rounded-lg bg-teal-100 px-2.5 py-1 text-xs font-bold text-teal-800">Total Visits: ${currentVisits.length}</span>
+            </div>
+            <h2 class="mt-2 text-xl sm:text-2xl font-bold text-slate-900">${escapeHtml(p.full_name)}</h2>
+            <p class="mt-1 text-xs sm:text-sm text-slate-600">
+              ${escapeHtml(p.sex || 'Sex N/A')} • ${escapeHtml(p.age || 'Age N/A')} • Phone: <strong>${escapeHtml(p.phone || 'N/A')}</strong>
+              ${p.residence ? ` • Residence: ${escapeHtml(p.residence)}` : ''}
+              ${p.next_of_kin ? ` • Next of Kin: ${escapeHtml(p.next_of_kin)}` : ''}
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="rounded-xl border ${p.allergies ? 'border-rose-300 bg-rose-50 text-rose-900' : 'border-slate-200 bg-slate-50 text-slate-600'} px-3.5 py-2 text-xs">
+            <span class="font-bold uppercase">Allergies:</span> ${escapeHtml(p.allergies || 'None')}
+          </div>
+          <div class="rounded-xl border ${p.chronic_conditions ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-slate-200 bg-slate-50 text-slate-600'} px-3.5 py-2 text-xs">
+            <span class="font-bold uppercase">Chronic Conditions:</span> ${escapeHtml(p.chronic_conditions || 'None')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAllVisitsSummary() {
+      const container = document.getElementById('visitsTimeline');
+      document.getElementById('visitsHeading').textContent = `All Visits Summary (${currentVisits.length} ${currentVisits.length === 1 ? 'Visit' : 'Visits'})`;
+
+      if (!currentVisits.length) {
+        container.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">No visits recorded yet. Click <strong>+ Add Visit</strong> to record a consultation.</div>`;
+        return;
+      }
+
+      container.innerHTML = currentVisits.map((v, idx) => {
+        const visitNumber = currentVisits.length - idx;
+        const balance = Number(v.amount_charged || 0) - Number(v.amount_paid || 0);
+
+        return `
+          <article class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+              <div>
+                <span class="rounded bg-teal-50 px-2 py-0.5 text-xs font-bold text-teal-800">Visit #${visitNumber}</span>
+                <span class="ml-2 text-xs font-semibold text-slate-500">${formatDate(v.visit_date)}</span>
+                ${v.diagnosis ? `<h4 class="mt-1 text-base font-bold text-slate-900">Diagnosis: ${escapeHtml(v.diagnosis)}</h4>` : ''}
+              </div>
+              <button onclick="openEditVisitModal(${idx})"
+                class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                Edit Visit
+              </button>
+            </div>
+
+            <!-- Vitals: BP, Temp, Pulse, Weight, SpO2 -->
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <span class="rounded-lg bg-slate-100 px-2.5 py-1">BP: <strong>${escapeHtml(v.vitals_bp || '—')}</strong></span>
+              <span class="rounded-lg bg-slate-100 px-2.5 py-1">Temp: <strong>${escapeHtml(v.vitals_temp || '—')}</strong></span>
+              <span class="rounded-lg bg-slate-100 px-2.5 py-1">Pulse: <strong>${escapeHtml(v.vitals_pulse || '—')}</strong></span>
+              <span class="rounded-lg bg-slate-100 px-2.5 py-1">Weight: <strong>${escapeHtml(v.vitals_weight || '—')}</strong></span>
+              <span class="rounded-lg bg-slate-100 px-2.5 py-1">SpO2: <strong>${escapeHtml(v.vitals_spo2 || '—')}</strong></span>
+            </div>
+
+            <!-- Summary Fields -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+              <div class="rounded-xl bg-slate-50 p-3 border border-slate-100">
+                <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Symptoms</p>
+                <p class="mt-1 whitespace-pre-line text-slate-800">${escapeHtml(v.symptoms || 'None recorded')}</p>
+              </div>
+
+              <div class="rounded-xl bg-slate-50 p-3 border border-slate-100">
+                <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Findings / Tests Done & Results</p>
+                <p class="mt-1 whitespace-pre-line text-slate-800">${escapeHtml(v.findings_tests_results || 'None recorded')}</p>
+              </div>
+            </div>
+
+            ${!compactMode ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                <div class="rounded-xl bg-teal-50/60 p-3 border border-teal-100">
+                  <p class="text-[11px] font-bold uppercase tracking-wide text-teal-800">Medication Given</p>
+                  <pre class="mt-1 whitespace-pre-wrap font-mono text-xs sm:text-sm text-slate-900">${escapeHtml(v.medication_given || 'None recorded')}</pre>
+                </div>
+
+                <div class="rounded-xl bg-amber-50/60 p-3 border border-amber-100">
+                  <p class="text-[11px] font-bold uppercase tracking-wide text-amber-800">Doctor's Comments / Lab Says</p>
+                  <p class="mt-1 whitespace-pre-line text-slate-800">${escapeHtml(v.doctor_lab_comments || 'None recorded')}</p>
+                </div>
+              </div>
+            ` : `
+              <div class="text-xs sm:text-sm space-y-1">
+                <p><strong>Medication Given:</strong> <span class="font-mono">${escapeHtml(v.medication_given || 'None')}</span></p>
+                <p><strong>Doctor's Comments / Lab Says:</strong> ${escapeHtml(v.doctor_lab_comments || 'None')}</p>
+              </div>
+            `}
+
+            ${v.follow_up_note ? `<p class="text-xs font-semibold text-indigo-700">Follow-up: ${escapeHtml(v.follow_up_note)}</p>` : ''}
+
+            ${(Number(v.amount_charged) > 0 || Number(v.amount_paid) > 0) ? `
+              <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2 text-xs text-slate-500">
+                <span>Charged: <strong>${v.amount_charged}</strong> • Paid: <strong>${v.amount_paid}</strong> (${escapeHtml(v.payment_mode || 'Cash')})</span>
+                <span class="${balance > 0 ? 'font-bold text-rose-600' : 'font-semibold text-emerald-600'}">
+                  ${balance > 0 ? `Balance: ${balance}` : 'Paid'}
+                </span>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openPatientModal() {
+      document.getElementById('patientModalTitle').textContent = 'New Patient File';
+      document.getElementById('editPatientId').value = '';
+      document.getElementById('patientForm').reset();
+      openModal('patientModal');
+    }
+
+    function openEditPatientModal() {
+      if (!currentPatient) return;
+      document.getElementById('patientModalTitle').textContent = 'Edit Patient File';
+      document.getElementById('editPatientId').value = currentPatient.id;
+      document.getElementById('pFullName').value = currentPatient.full_name || '';
+      document.getElementById('pFileNumber').value = currentPatient.file_number || '';
+      document.getElementById('pPhone').value = currentPatient.phone || '';
+      document.getElementById('pAge').value = currentPatient.age || '';
+      document.getElementById('pSex').value = currentPatient.sex || '';
+      document.getElementById('pAllergies').value = currentPatient.allergies || '';
+      document.getElementById('pChronic').value = currentPatient.chronic_conditions || '';
+      document.getElementById('pBlood').value = currentPatient.blood_group || '';
+      document.getElementById('pResidence').value = currentPatient.residence || '';
+      document.getElementById('pKin').value = currentPatient.next_of_kin || '';
+      openModal('patientModal');
+    }
+
+    document.getElementById('patientForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('savePatientBtn');
+      const editId = document.getElementById('editPatientId').value;
+      const payload = {
+        full_name: document.getElementById('pFullName').value,
+        file_number: document.getElementById('pFileNumber').value,
+        phone: document.getElementById('pPhone').value,
+        age: document.getElementById('pAge').value,
+        sex: document.getElementById('pSex').value,
+        allergies: document.getElementById('pAllergies').value,
+        chronic_conditions: document.getElementById('pChronic').value,
+        blood_group: document.getElementById('pBlood').value,
+        residence: document.getElementById('pResidence').value,
+        next_of_kin: document.getElementById('pKin').value
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      try {
+        if (editId) {
+          await apiFetch(`/api/patients/${editId}`, { method: 'PUT', body: JSON.stringify(payload) });
+          closeModal('patientModal');
+          showToast('Patient updated.');
+          openPatientFile(editId);
+        } else {
+          const created = await apiFetch('/api/patients', { method: 'POST', body: JSON.stringify(payload) });
+          closeModal('patientModal');
+          showToast('Patient file created.');
+          openPatientFile(created.id);
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save';
+      }
+    });
+
+    function openVisitModal() {
+      if (!currentPatient) return;
+      document.getElementById('visitModalTitle').textContent = 'Record New Visit';
+      document.getElementById('editVisitId').value = '';
+      document.getElementById('visitForm').reset();
+      document.getElementById('visitPatientSubtitle').textContent = `${currentPatient.full_name} (${currentPatient.file_number})`;
+      openModal('visitModal');
+    }
+
+    function openEditVisitModal(index) {
+      const v = currentVisits[index];
+      if (!v || !currentPatient) return;
+      document.getElementById('visitModalTitle').textContent = 'Edit Visit Record';
+      document.getElementById('editVisitId').value = v.id;
+      document.getElementById('visitPatientSubtitle').textContent = `${currentPatient.full_name} • ${formatDate(v.visit_date)}`;
+
+      document.getElementById('vBp').value = v.vitals_bp || '';
+      document.getElementById('vTemp').value = v.vitals_temp || '';
+      document.getElementById('vPulse').value = v.vitals_pulse || '';
+      document.getElementById('vWeight').value = v.vitals_weight || '';
+      document.getElementById('vSpo2').value = v.vitals_spo2 || '';
+      document.getElementById('vSymptoms').value = v.symptoms || '';
+      document.getElementById('vFindingsTests').value = v.findings_tests_results || '';
+      document.getElementById('vDiagnosis').value = v.diagnosis || '';
+      document.getElementById('vFollowUp').value = v.follow_up_note || '';
+      document.getElementById('vMedication').value = v.medication_given || '';
+      document.getElementById('vComments').value = v.doctor_lab_comments || '';
+      document.getElementById('vCharged').value = v.amount_charged || '';
+      document.getElementById('vPaid').value = v.amount_paid || '';
+      document.getElementById('vPayMode').value = v.payment_mode || 'Cash';
+
+      openModal('visitModal');
+    }
+
+    document.getElementById('visitForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('saveVisitBtn');
+      const editVisitId = document.getElementById('editVisitId').value;
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const payload = {
+        patient_id: currentPatient.id,
+        vitals_bp: document.getElementById('vBp').value,
+        vitals_temp: document.getElementById('vTemp').value,
+        vitals_pulse: document.getElementById('vPulse').value,
+        vitals_weight: document.getElementById('vWeight').value,
+        vitals_spo2: document.getElementById('vSpo2').value,
+        symptoms: document.getElementById('vSymptoms').value,
+        findings_tests_results: document.getElementById('vFindingsTests').value,
+        diagnosis: document.getElementById('vDiagnosis').value,
+        follow_up_note: document.getElementById('vFollowUp').value,
+        medication_given: document.getElementById('vMedication').value,
+        doctor_lab_comments: document.getElementById('vComments').value,
+        amount_charged: document.getElementById('vCharged').value,
+        amount_paid: document.getElementById('vPaid').value,
+        payment_mode: document.getElementById('vPayMode').value
+      };
+
+      try {
+        if (editVisitId) {
+          await apiFetch(`/api/visits/${editVisitId}`, { method: 'PUT', body: JSON.stringify(payload) });
+          showToast('Visit updated.');
+        } else {
+          await apiFetch(`/api/patients/${currentPatient.id}/visits`, { method: 'POST', body: JSON.stringify(payload) });
+          showToast('Visit saved.');
+        }
+        closeModal('visitModal');
+        openPatientFile(currentPatient.id);
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Visit';
+      }
+    });
+
+    function printFullSummary() {
+      if (!currentPatient) return;
+      const p = currentPatient;
+      const printArea = document.getElementById('printArea');
+      printArea.classList.remove('hidden');
+
+      const visitsHtml = currentVisits.map((v, idx) => {
+        const visitNumber = currentVisits.length - idx;
+        return `
+          <div style="border:1px solid #cbd5e1; padding:12px; margin-bottom:12px; border-radius:6px;">
+            <p style="margin:0 0 6px 0;"><strong>Visit #${visitNumber}</strong> — ${formatDate(v.visit_date)} ${v.diagnosis ? `| <strong>Diagnosis:</strong> ${escapeHtml(v.diagnosis)}` : ''}</p>
+            <p style="margin:4px 0; font-size:13px;"><strong>Vitals:</strong> BP: ${escapeHtml(v.vitals_bp || '—')} | Temp: ${escapeHtml(v.vitals_temp || '—')} | Pulse: ${escapeHtml(v.vitals_pulse || '—')} | Weight: ${escapeHtml(v.vitals_weight || '—')} | SpO2: ${escapeHtml(v.vitals_spo2 || '—')}</p>
+            <p style="margin:4px 0; font-size:13px;"><strong>Symptoms:</strong> ${escapeHtml(v.symptoms || '—')}</p>
+            <p style="margin:4px 0; font-size:13px;"><strong>Findings / Tests Done & Results:</strong> ${escapeHtml(v.findings_tests_results || '—')}</p>
+            <p style="margin:4px 0; font-size:13px;"><strong>Medication Given:</strong> ${escapeHtml(v.medication_given || '—')}</p>
+            <p style="margin:4px 0; font-size:13px;"><strong>Doctor's Comments / Lab Says:</strong> ${escapeHtml(v.doctor_lab_comments || '—')}</p>
+            ${v.follow_up_note ? `<p style="margin:4px 0; font-size:13px;"><strong>Follow-up:</strong> ${escapeHtml(v.follow_up_note)}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      printArea.innerHTML = `
+        <div style="font-family: sans-serif; max-width: 800px; margin: auto;">
+          <h2 style="margin:0;">PATIENT RECORD SUMMARY</h2>
+          <p style="margin:4px 0;"><strong>Name:</strong> ${escapeHtml(p.full_name)} | <strong>File #:</strong> ${escapeHtml(p.file_number)} | <strong>Age/Sex:</strong> ${escapeHtml(p.age || '—')} / ${escapeHtml(p.sex || '—')} | <strong>Phone:</strong> ${escapeHtml(p.phone || '—')}</p>
+          <p style="margin:4px 0;"><strong>Allergies:</strong> ${escapeHtml(p.allergies || 'None')} | <strong>Chronic:</strong> ${escapeHtml(p.chronic_conditions || 'None')}</p>
+          <hr style="margin:12px 0;" />
+          ${visitsHtml || '<p>No visits recorded.</p>'}
+        </div>
+      `;
+
+      window.print();
+      printArea.classList.add('hidden');
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatDate(dt) {
+      if (!dt) return '';
+      const d = new Date(dt.replace(' ', 'T') + 'Z');
+      return isNaN(d) ? dt : d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    sessionStorage.removeItem('doctor_token');
+    sessionStorage.removeItem('clinic_pin');
+    document.getElementById('authScreen').classList.remove('hidden');
+  </script>
+  <footer class="border-t border-slate-200 bg-white px-4 py-3 text-center text-xs text-slate-500">
+    <a href="https://stackcrafts.com" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-700 hover:text-teal-700">© 2026 StackcraftsStudio Datanest. All rights reserved.</a>
+  </footer>
+  <script src="/pwa.js" defer></script>
+</body>
+</html>
